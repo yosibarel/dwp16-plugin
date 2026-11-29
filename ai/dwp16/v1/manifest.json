@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "revision": 2,
-  "version": "1.0.2",
+  "revision": 3,
+  "version": "1.0.3",
   "files": {
-    "Prompt.md": "1edd78c2c76541db9eaa7d1ace6a29f12c502ee999332caca1cbd82d543c7d5a",
+    "Prompt.md": "eb9ea3ff670914481f076fc72c5535dd87a872a990cc1af206b08e49391a9dca",
     "DWP16-Guide.md": "c95a1a48eff289271a175c682da43fe3f07e42f1063abd5a33de07fcdcd4684e",
     "Signal-Flow.md": "3031baf4b42385728cc545005bb2a99e48e122370ebaea348600193b93553959",
     "Agent-Control-Coverage.md": "5023b29fb72577789edd2b9d862be86dd654e72317580ed57c63cf2947be282a"
