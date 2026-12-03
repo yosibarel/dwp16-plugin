@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "revision": 11,
-  "version": "1.0.11",
+  "revision": 12,
+  "version": "1.0.12",
   "files": {
-    "Prompt.md": "231ccb10c4b1c66663f230edc774ccf5a55b87c58b68038dbf8ba7d284973730",
-    "DWP16-Guide.md": "81585e3727217d85fb651c31916ad3a6215eba232401edd6699b94b426dc9994",
+    "Prompt.md": "9fd846af166b26f0399b284a18b18cca822c2f246dc09d698049dd1a675f5f1b",
+    "DWP16-Guide.md": "5408cdc768267c45ff37b0e7259e9c7a840273e90f261ad717ce88690c9d7ea9",
     "Signal-Flow.md": "3031baf4b42385728cc545005bb2a99e48e122370ebaea348600193b93553959",
     "Agent-Control-Coverage.md": "20de7626841229280820d9f1b2b882142e0390497d2ae7bf15272e1438436f78"
   }
