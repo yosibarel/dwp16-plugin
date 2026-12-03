@@ -1,0 +1,54 @@
+/* The release artwork is confined to this banner. Page styles come from dwp16.css. */
+#agent .ai-release-banner {
+    position: relative;
+    isolation: isolate;
+    min-height: clamp(275px, 33vw, 420px);
+    display: grid;
+    align-items: center;
+    padding: clamp(24px, 5vw, 62px);
+    overflow: hidden;
+    border: 1px solid #36515a;
+    border-radius: 12px;
+    background: radial-gradient(ellipse at 82% 50%, #12303a 0%, #0b191f 42%, #080e13 74%);
+}
+#agent .ai-release-network {
+    pointer-events: none;
+    position: absolute;
+    inset: 0 -2% 0 34%;
+    background:
+        repeating-linear-gradient(90deg, #7df4ee0c 0 1px, transparent 1px 56px),
+        repeating-linear-gradient(0deg, #7df4ee0c 0 1px, transparent 1px 56px);
+    mask-image: linear-gradient(90deg, transparent, #000 16%, #000 91%, transparent);
+}
+#agent .ai-release-network canvas { display: block; width: 100%; height: 100%; }
+#agent .ai-release-copy { position: relative; }
+#agent .ai-release-copy h3 {
+    margin-block: 16px 20px;
+    font-size: clamp(38px, 5.4vw, 74px);
+    font-weight: 600;
+    line-height: 1.01;
+    letter-spacing: -.055em;
+}
+#agent .ai-release-copy h3 em { color: var(--accent-light); }
+#agent #agent-interface { margin-top: clamp(18px, 2.2vw, 32px); scroll-margin-top: 110px; }
+@media (max-width: 760px) {
+    #agent .ai-release-banner {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        min-height: 0;
+        padding-bottom: 0;
+    }
+    #agent .ai-release-network {
+        position: relative;
+        inset: auto;
+        order: 1;
+        height: clamp(170px, 47vw, 270px);
+        width: calc(100% + 44px);
+        margin-inline: -22px;
+    }
+}
+
+@media (max-width: 480px) {
+    .has-home-nav .site-nav > a.preview-agent-nav { display: none; }
+}
