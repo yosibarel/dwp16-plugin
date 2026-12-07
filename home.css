@@ -25,11 +25,7 @@
 .product-release { color: var(--accent-light); border: 1px solid #3d6269; border-radius: 3px; padding: 2px 6px; font-size: 8px; letter-spacing: .09em; flex-shrink: 0; }
 .product-visual { display: block; flex: none; position: relative; aspect-ratio: 1.66; border: 0; background: #11232b; overflow: hidden; }
 .product-visual img, .product-network { position: absolute; top: 19px; left: 23px; width: calc(100% - 46px); height: calc(100% - 44px); }
-.product-network { pointer-events: none; opacity: .9; }
-button.product-visual { width: 100%; padding: 0; cursor: zoom-in; }
-.product-dialog-artwork { position: relative; width: fit-content; max-width: 100%; margin: auto; }
-.product-dialog-artwork img { display: block; max-width: 100%; filter: brightness(1.13) saturate(1.12); }
-.product-dialog-artwork .product-network { inset: 0; width: 100%; height: 100%; }
+.product-network { display: block; pointer-events: none; opacity: .67; }
 .product-visual img { object-fit: contain; object-position: center; border: 0; border-radius: 0; filter: brightness(1.16) saturate(1.25) contrast(1.04); transition: filter .2s; }
 .product-visual:hover img { filter: brightness(1.2) saturate(1.3) contrast(1.04); }
 .visual-open { display: grid; place-items: center; position: absolute; right: 12px; bottom: 12px; width: 27px; height: 27px; border: 1px solid #3c5962; background: #15212a; color: #9ddae0; border-radius: 4px; font-size: 17px; }
@@ -91,7 +87,7 @@ button.product-visual { width: 100%; padding: 0; cursor: zoom-in; }
 .product-grid { grid-template-columns: 1fr; gap: 23px; }
 .product-card-top { min-height: 45px; }
 .product-kind { font-size: 8px; }
-.product-visual img, .product-visual .product-network { top: 16px; left: 18px; width: calc(100% - 36px); height: calc(100% - 38px); }
+.product-visual img, .product-network { top: 16px; left: 18px; width: calc(100% - 36px); height: calc(100% - 38px); }
 .product-title-row h3 { font-size: 32px; }
 .home-downloads { grid-template-columns: 1fr; gap: 32px; padding-block: 40px; }
 .download-links small { font-size: 10px; margin-left: 14px; }
