@@ -259,19 +259,23 @@ function createBannerNetwork(context) {
 }
 
 function createWorkspaceNetwork(context) {
-    const columns = 4;
-    const rows = 3;
-    const meshCount = columns * rows;
-    const cornerNodes = [[9, 1], [31, 2], [56, 1], [3, 17], [19, 12], [6, 39], [34, 15]];
-    const cornerLinks = [[0, 1], [1, 2], [0, 3], [0, 4], [1, 4], [3, 4], [3, 5], [4, 6], [2, 6]];
-    const meshCorners = [0, columns - 1, meshCount - columns, meshCount - 1];
+    const meshNodes = [
+        [.08, .25], [.27, .15], [.45, .33], [.65, .20], [.87, .29],
+        [.71, .54], [.90, .75], [.53, .79], [.31, .64], [.11, .80],
+    ];
+    const meshLinks = [
+        [0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6],
+        [6, 7], [7, 8], [8, 9], [9, 0], [2, 8], [5, 7],
+    ];
+    const cornerNodes = [[5, 4], [26, 5], [9, 24], [36, 21]];
+    const cornerLinks = [[0, 1], [0, 2], [1, 3], [2, 3]];
+    const meshCorners = [0, 4, 9, 6];
     const nodes = [];
     const links = [];
     const signals = [];
     let width = 0;
     let height = 0;
     let scale = 1;
-    let spacing = 0;
     let elapsed = 0;
     let pointer = null;
 
@@ -280,22 +284,10 @@ function createWorkspaceNetwork(context) {
         links.length = 0;
         signals.length = 0;
         scale = Math.min(1, width / 420, height / 280);
-        const insetX = 102 * scale;
-        const insetY = 72 * scale;
-        const stepX = (width - 2 * insetX) / (columns - 1);
-        const stepY = (height - 2 * insetY) / (rows - 1);
-        spacing = Math.min(stepX, stepY);
-        for (let row = 0; row < rows; row++) {
-            for (let col = 0; col < columns; col++) {
-                const index = row * columns + col;
-                nodes.push({ x: insetX + col * stepX, y: insetY + row * stepY, neighbors: [] });
-                if (col) links.push([index - 1, index]);
-                if (row) links.push([index - columns, index]);
-                if (col && row && (col + row) % 2 === 0) {
-                    links.push([index - columns - 1, index]);
-                }
-            }
+        for (const [x, y] of meshNodes) {
+            nodes.push({ x: x * width, y: y * height, neighbors: [] });
         }
+        links.push(...meshLinks);
         for (const [from, to] of links) {
             nodes[from].neighbors.push(to);
             nodes[to].neighbors.push(from);
@@ -303,29 +295,29 @@ function createWorkspaceNetwork(context) {
         meshCorners.forEach((target, corner) => {
             const offset = nodes.length;
             for (const [x, y] of cornerNodes) {
-                const dx = (x + 4) * 1.6 * scale;
-                const dy = (y + 4) * 1.6 * scale;
+                const dx = x * 1.35 * scale;
+                const dy = y * 1.35 * scale;
                 nodes.push({ x: corner & 1 ? width - dx : dx, y: corner & 2 ? height - dy : dy });
             }
             for (const [from, to] of cornerLinks) links.push([offset + from, offset + to]);
-            const from = offset + 6;
+            const from = offset + cornerNodes.length - 1;
             links.push([from, target]);
-            signals.push({ from, to: target, startedAt: elapsed, duration: .85, step: 0 });
+            signals.push({ from, to: target, startedAt: elapsed, duration: .64 + corner * .11, step: 0 });
         });
     }
 
     function positionNodes() {
         const radius = 148 * scale;
         nodes.forEach((node, i) => {
-            const inMesh = i < meshCount;
-            const drift = inMesh ? Math.min(5 * scale, spacing * .09) : .7 * scale;
-            const x = node.x + drift * Math.sin(elapsed * .56 + i * 2.13);
-            const y = node.y + drift * Math.cos(elapsed * .67 + i * 1.71);
+            const inMesh = i < meshNodes.length;
+            const drift = (inMesh ? 10 : 1.4) * scale;
+            const x = node.x + drift * Math.sin(elapsed * (.92 + .19 * (i % 3)) + i * 2.13);
+            const y = node.y + drift * Math.cos(elapsed * (1.02 + .17 * (i % 4)) + i * 1.71);
             const dx = pointer ? pointer.x - x : 0;
             const dy = pointer ? pointer.y - y : 0;
             const distance = Math.hypot(dx, dy);
             const proximity = Math.max(0, 1 - distance / radius);
-            const limit = inMesh ? Math.min(12 * scale, spacing * .18) : 2 * scale;
+            const limit = (inMesh ? 16 : 2.5) * scale;
             const pull = proximity ** 2 * Math.min(.52, limit / Math.max(distance, 1));
             node.drawX = x + dx * pull;
             node.drawY = y + dy * pull;
@@ -347,11 +339,7 @@ function createWorkspaceNetwork(context) {
         context.clearRect(0, 0, width, height);
         context.strokeStyle = context.fillStyle = "#4de6fd";
         context.lineWidth = .8 * scale;
-        context.globalAlpha = .24;
-        context.beginPath();
-        context.roundRect(2, 2, width - 4, height - 4, 7 * scale);
-        context.stroke();
-        context.globalAlpha = .37;
+        context.globalAlpha = .42;
         context.beginPath();
         for (const [from, to] of links) {
             context.moveTo(nodes[from].drawX, nodes[from].drawY);
@@ -361,14 +349,14 @@ function createWorkspaceNetwork(context) {
         nodes.forEach(({drawX, drawY}, i) => {
             const beat = .5 + .5 * Math.sin(elapsed * 2.8 - i * .81);
             point(drawX, drawY, 2.7, .14 * beat);
-            point(drawX, drawY, 1.15 + beat * .75, .5 + .42 * beat);
+            point(drawX, drawY, 1.2 + beat * .72, .57 + .39 * beat);
         });
         signals.forEach((signal, corner) => {
             while (elapsed >= signal.startedAt + signal.duration) {
                 const next = signal.to;
                 const neighbors = nodes[next].neighbors.filter(node => node !== signal.from);
                 signal.startedAt += signal.duration;
-                signal.duration = 1.35 + corner * .17;
+                signal.duration = .92 + corner * .16;
                 signal.from = next;
                 signal.to = neighbors[(signal.step++ + corner) % neighbors.length];
             }

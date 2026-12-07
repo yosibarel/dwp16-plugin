@@ -17,8 +17,8 @@
     <link rel="icon" href="../ic_logo.png" type="image/png">
     <link rel="stylesheet" href="../dwp16.css?v=7">
     <script src="../dwp16.js?v=2" defer></script>
-    <link rel="stylesheet" href="version-3.css?v=6">
-    <script src="network.js?v=7" defer></script>
+    <link rel="stylesheet" href="version-3.css?v=8">
+    <script src="network.js?v=8" defer></script>
     <script type="application/ld+json">
     {"@context":"https://schema.org","@type":"SoftwareApplication","name":"DWP-16","softwareVersion":"3.0.0","url":"https://dwp-plugin.com/dwp16/","image":"https://dwp-plugin.com/images/v3/overview.webp","description":"A 16-channel sampler and synth with sequencing, modulation, effects and local AI control.","applicationCategory":"MultimediaApplication","operatingSystem":"macOS, Windows","author":{"@type":"Person","name":"Yossi Barel"},"offers":{"@type":"Offer","priceCurrency":"USD","price":"79.00","url":"https://dwp-plugin.com/download.html#purchase"}}
     </script>
@@ -77,15 +77,7 @@
                 <div><p class="eyebrow">THE DWP-16 WORKSPACE</p><h2 id="instrument-title">Explore every <em>panel.</em></h2></div>
                 <p>Choose which panel to show in each workspace row. Source, Sequencer and other channel panels follow the selected channel. Pads, Faders and Recorder give you global control.</p>
             </div>
-            <nav class="panel-index" aria-label="Explore the instrument panels"><a href="#source">Source</a><a href="#sequencer">Sequencer</a><a href="#modulators">Mod</a><a href="#lfo-lines">LFO Lines</a><a href="#glitch">Glitch</a><a href="#effects">FX</a><a href="#eq">EQ</a><a href="#scope">Scope</a><a href="#pads">Pads</a><a href="#faders">Faders</a><a href="#capture">Recorder</a></nav>
-            <figure class="product-stage feature-stage">
-    <div class="stage-top"><span class="stage-label">DWP-16 workspace</span><span class="stage-hint">Click to enlarge</span></div>
-    <button type="button" class="image-zoom" data-zoom aria-label="Enlarge DWP-16 workspace">
-        <img src="../images/v3/overview.webp" width="1314" height="770" loading="lazy" decoding="async" alt="DWP-16 Version 3 with all 16 drum channels loaded, the synth above and performance pads below">
-        <span class="zoom-badge" aria-hidden="true">↗</span>
-    </button>
-    <figcaption class="stage-bottom"><span>Two workspace rows with independent panel selection.</span><span class="stage-bottom-note">Channel controls / Global panels / Modulation</span></figcaption>
-</figure>
+            <nav class="panel-index" aria-label="Explore the instrument panels"><a href="#source">Source</a><a href="#effects">FX</a><a href="#sequencer">Sequencer</a><a href="#modulators">Mod</a><a href="#lfo-lines">LFO Lines</a><a href="#glitch">Glitch</a><a href="#eq">EQ</a><a href="#scope">Scope</a><a href="#pads">Pads</a><a href="#faders">Faders</a><a href="#capture">Recorder</a></nav>
         </section>
         <section class="section wrap showcase-section panel-showcase" id="source" aria-labelledby="source-title">
             <div class="section-heading heading-split"><div><p class="eyebrow">SOURCE</p><h2 id="source-title">A sampler and a synth on every channel.</h2></div><p>Start with a recording or build a patch from oscillators. Edit loops, draw pitch and gain curves, shape the filter and amp envelopes, and render a sound back into a sample.</p></div>
@@ -104,6 +96,32 @@
     </button>
     <figcaption class="stage-bottom"><span>Edit the waveform and its playback.</span><span class="stage-bottom-note">Loop / Reverse / Pitch &amp; gain curves</span></figcaption>
 </figure></div>
+        </section>
+        <section class="section wrap showcase-section panel-showcase" id="effects" aria-labelledby="effects-title">
+            <div class="section-heading heading-split"><div><p class="eyebrow">FX</p><h2 id="effects-title">Build a chain that changes with the part.</h2></div><p>Choose from 29 built-in effects. Chain up to 4 on each channel or on the master, and shape how the rack changes with eight snapshots.</p></div>
+            <div class="panel-gallery"><figure class="product-stage feature-stage">
+    <div class="stage-top"><span class="stage-label">Effects rack</span><span class="stage-hint">Click to enlarge</span></div>
+    <button type="button" class="image-zoom" data-zoom aria-label="Enlarge Effects rack">
+        <img src="../images/v3/effects.webp" width="955" height="268" loading="lazy" decoding="async" alt="Effects rack showing snapshot slots 1 through 8 above Ping-pong Delay, Repeat and Reverse Delay">
+        <span class="zoom-badge" aria-hidden="true">↗</span>
+    </button>
+    <figcaption class="stage-bottom"><span>Recall different settings from the same chain.</span><span class="stage-bottom-note">Channel FX / Master FX / Snapshots</span></figcaption>
+</figure></div>
+            <section class="fx-snapshots" aria-labelledby="fx-snapshots-title">
+                <div><h3 id="fx-snapshots-title">8 snapshots per rack</h3><p>Save variations of effect settings, including on/off states and step patterns. Select slots manually, switch them from the Sequencer’s Snapshot lane or Glitch, or automate them in your DAW.</p></div>
+                <ol class="fx-snapshot-slots" aria-label="Snapshot slots"><li>1</li><li>2</li><li>3</li><li>4</li><li>5</li><li>6</li><li>7</li><li>8</li></ol>
+            </section>
+            <section class="fx-catalog" aria-labelledby="fx-catalog-title">
+                <h3 id="fx-catalog-title">All 29 effects</h3>
+                <div class="fx-catalog-grid">
+                    <div><h4>Filters &amp; Resonance</h4><ul><li>Comb Filter</li><li>Combulator</li><li>Filter</li><li>Step Filter</li></ul></div>
+                    <div><h4>Distortion &amp; Lo-Fi</h4><ul><li>Bitcrusher</li><li>Distortion</li></ul></div>
+                    <div><h4>Dynamics</h4><ul><li>Compressor</li><li>De-Esser</li><li>Ducker</li><li>Gate / Expander</li><li>Limiter</li><li>Multiband Compressor</li><li>Transient Shaper</li></ul></div>
+                    <div><h4>Modulation</h4><ul><li>Chorus</li><li>Chorus 2</li><li>Flanger</li><li>Phaser</li><li>Ringmod</li><li>Rotary</li></ul></div>
+                    <div><h4>Glitch, Time &amp; Pitch</h4><ul><li>Fracture</li><li>Gate</li><li>Pitch Drop</li><li>Repeat</li><li>Reverse</li><li>Shuffle</li><li>Stretcher</li></ul></div>
+                    <div><h4>Delay &amp; Reverb</h4><ul><li>Delay</li><li>Reverb</li><li>Reverb 2</li></ul></div>
+                </div>
+            </section>
         </section>
         <section class="section wrap showcase-section panel-showcase" id="sequencer" aria-labelledby="sequencer-title">
             <div class="section-heading heading-split"><div><p class="eyebrow">SEQUENCER</p><h2 id="sequencer-title">From a step to a full arrangement.</h2></div><p>Each channel and the Master have eight patterns with up to 32 steps per pattern. Arrange up to 16 pattern entries in each playlist, including repeats. A full playlist can contain 512 steps with all 32 steps active in every entry.</p></div>
@@ -169,17 +187,6 @@
         <span class="zoom-badge" aria-hidden="true">↗</span>
     </button>
     <figcaption class="stage-bottom"><span>Prepare four ways for the phrase to turn.</span><span class="stage-bottom-note">Beat / Length / Weight / Snapshots</span></figcaption>
-</figure></div>
-        </section>
-        <section class="section wrap showcase-section panel-showcase" id="effects" aria-labelledby="effects-title">
-            <div class="section-heading heading-split"><div><p class="eyebrow">FX</p><h2 id="effects-title">Build a chain that changes with the part.</h2></div><p>Work on individual channels or the master. Shape tones and rhythms with filters, delays and creative effects, or control dynamics with compression and limiting. Store variations in eight snapshots.</p></div>
-            <div class="panel-gallery"><figure class="product-stage feature-stage">
-    <div class="stage-top"><span class="stage-label">Effects rack</span><span class="stage-hint">Click to enlarge</span></div>
-    <button type="button" class="image-zoom" data-zoom aria-label="Enlarge Effects rack">
-        <img src="../images/v3/effects.webp" width="955" height="268" loading="lazy" decoding="async" alt="Master effects rack with ping-pong delay, repeat and reverse delay">
-        <span class="zoom-badge" aria-hidden="true">↗</span>
-    </button>
-    <figcaption class="stage-bottom"><span>Recall different settings from the same chain.</span><span class="stage-bottom-note">Channel FX / Master FX / Snapshots</span></figcaption>
 </figure></div>
         </section>
         <section class="section wrap showcase-section panel-showcase" id="eq" aria-labelledby="eq-title">
