@@ -39,9 +39,228 @@ syncNetworkMotion();
 function drawNetwork(canvas) {
     const context = canvas.getContext("2d");
     if (!context) return;
+    const network = canvas.closest(".ai-release-banner")
+        ? createBannerNetwork(context)
+        : createWorkspaceNetwork(context);
+    if (!network) return;
 
-    const columns = 5;
-    const rows = 4;
+    let frame = 0;
+    let visible = false;
+    let elapsed = 0;
+    let lastDraw = null;
+    let pointer = null;
+
+    function tick(now) {
+        if (lastDraw === null || now - lastDraw >= 30) {
+            if (lastDraw !== null) elapsed += (now - lastDraw) / 1000;
+            lastDraw = now;
+            network.render(elapsed, pointer);
+        }
+        frame = requestAnimationFrame(tick);
+    }
+
+    function syncAnimation() {
+        cancelAnimationFrame(frame);
+        frame = 0;
+        lastDraw = null;
+        const inFront = networkDialog.open === (canvas === dialogNetwork);
+        if (visible && inFront && !document.hidden && networkMotionEnabled) {
+            frame = requestAnimationFrame(tick);
+        }
+    }
+
+    const banner = canvas.closest(".ai-release-banner, .ai-workspace-zoom, .dialog-artwork");
+    banner?.addEventListener("pointermove", event => {
+        if (event.pointerType !== "mouse" || !networkMotionEnabled) return;
+        const bounds = canvas.getBoundingClientRect();
+        pointer = { x: event.clientX - bounds.left, y: event.clientY - bounds.top };
+    }, { passive: true });
+    banner?.addEventListener("pointerleave", () => { pointer = null; });
+
+    new ResizeObserver(() => {
+        const bounds = canvas.getBoundingClientRect();
+        const ratio = Math.min(devicePixelRatio || 1, 2);
+        canvas.width = Math.round(bounds.width * ratio);
+        canvas.height = Math.round(bounds.height * ratio);
+        context.setTransform(ratio, 0, 0, ratio, 0, 0);
+        network.resize(bounds.width, bounds.height, ratio, elapsed);
+        network.render(elapsed, pointer);
+    }).observe(canvas);
+
+    new IntersectionObserver(([entry]) => {
+        visible = entry.isIntersecting;
+        syncAnimation();
+    }).observe(canvas);
+    return syncAnimation;
+}
+
+function createBannerNetwork(context) {
+    const backdrop = document.createElement("canvas");
+    const backdropContext = backdrop.getContext("2d");
+    if (!backdropContext) return;
+
+    const columns = 23;
+    const rows = 9;
+    let width = 0;
+    let height = 0;
+    let grid = [];
+    let baseGrid = [];
+    let scale = 1;
+    let pointer = null;
+
+    function noise(index) {
+        const value = Math.sin(index * 78.233 + 4.281) * 43758.5453;
+        return value - Math.floor(value);
+    }
+
+    function project(column, row) {
+        const index = column * rows + row;
+        const u = (column + (noise(index) - .5) * .6) / (columns - 1);
+        const v = (row + (noise(index + 89) - .5) * .54) / (rows - 1) * 2 - 1;
+        const shape = Math.sin(Math.PI * Math.max(0, Math.min(1, u))) ** .76;
+        const twist = (u * 1.42 - .12) * Math.PI;
+        const center = .46 + .125 * Math.sin(u * Math.PI * 2.64 + .45) - u * .06;
+        return {
+            x: width * (.035 + u * .91 + v * shape * .059 * Math.sin(twist)),
+            y: height * (center + v * (.04 + .215 * shape) * Math.cos(twist)
+                + .073 * v * v * shape * Math.sin(twist)),
+            depth: .4 + .6 * Math.min(1, Math.abs(Math.sin(twist)) + (v + 1) * .11),
+        };
+    }
+
+    function line(target, from, to, opacity, warm = false) {
+        target.beginPath();
+        target.moveTo(from.x, from.y);
+        target.lineTo(to.x, to.y);
+        target.strokeStyle = warm ? `rgba(255, 219, 133, ${opacity})` : `rgba(105, 235, 240, ${opacity})`;
+        target.stroke();
+    }
+
+    function point(target, position, radius, opacity, warm = false) {
+        target.beginPath();
+        target.arc(position.x, position.y, radius, 0, 2 * Math.PI);
+        target.fillStyle = warm ? `rgba(255, 229, 160, ${opacity})` : `rgba(157, 255, 253, ${opacity})`;
+        target.fill();
+    }
+
+    function halo(target, position, radius, strength, warm = false) {
+        const glow = target.createRadialGradient(position.x, position.y, 0, position.x, position.y, radius);
+        glow.addColorStop(0, warm ? `rgba(255, 214, 120, ${strength})` : `rgba(65, 232, 248, ${strength})`);
+        glow.addColorStop(1, "rgba(0, 0, 0, 0)");
+        target.fillStyle = glow;
+        target.fillRect(position.x - radius, position.y - radius, radius * 2, radius * 2);
+    }
+
+    function rebuildBackdrop() {
+        baseGrid = Array.from({ length: columns }, (_, col) =>
+            Array.from({ length: rows }, (_, row) => project(col, row)));
+        grid = baseGrid.map(column => column.map(vertex => ({ ...vertex })));
+        scale = Math.max(.5, Math.min(1.15, width / 770));
+        backdropContext.clearRect(0, 0, width, height);
+        halo(backdropContext, grid[9][3], 125 * scale, .17);
+        halo(backdropContext, grid[17][6], 120 * scale, .15);
+    }
+
+    function positionMesh(seconds) {
+        const moving = networkMotionEnabled;
+        const radius = 148 * scale;
+        for (let col = 0; col < columns; col++) {
+            const u = col / (columns - 1);
+            const edge = Math.sin(u * Math.PI);
+            for (let row = 0; row < rows; row++) {
+                const base = baseGrid[col][row];
+                const vertex = grid[col][row];
+                const phase = u * 9 - seconds * 1.15 + row * .28;
+                let x = base.x + (moving ? 3 * scale * edge * Math.sin(phase) : 0);
+                let y = base.y + (moving ? 9 * scale * edge * Math.cos(phase) : 0);
+                if (moving && pointer) {
+                    const dx = pointer.x - x;
+                    const dy = pointer.y - y;
+                    const attraction = Math.max(0, 1 - Math.hypot(dx, dy) / radius) ** 2 * .45 * edge;
+                    x += dx * attraction;
+                    y += dy * attraction;
+                }
+                vertex.x += (x - vertex.x) * (moving ? .24 : 1);
+                vertex.y += (y - vertex.y) * (moving ? .24 : 1);
+            }
+        }
+    }
+
+    function drawMesh(target) {
+        const corner = [
+            { x: width * .18, y: height * .18, column: 8, row: 1 },
+            { x: width * .82, y: height * .15, column: 18, row: 6 },
+            { x: width * .91, y: height * .72, column: 20, row: 4 },
+            { x: width * .43, y: height * .76, column: 8, row: 6 },
+        ];
+        target.lineWidth = .8;
+        for (let col = 0; col < columns; col++) {
+            for (let row = 0; row < rows; row++) {
+                const p = grid[col][row];
+                if (row + 1 < rows) line(target, p, grid[col][row + 1], .06 + p.depth * .18);
+                if (col + 1 < columns) line(target, p, grid[col + 1][row], .1 + p.depth * .25);
+                if (col + 1 < columns && row + 1 < rows && noise(col * rows + row) > .34) {
+                    line(target, p, grid[col + 1][row + 1], .06 + p.depth * .14);
+                }
+            }
+        }
+        corner.forEach((anchor, i) => {
+            const p = grid[anchor.column][anchor.row];
+            const q = grid[anchor.column + 1][anchor.row - 1];
+            line(target, anchor, p, .26, i === 1);
+            line(target, anchor, q, .14);
+            halo(target, anchor, 16 * scale, .32, i === 1);
+            point(target, anchor, 2.3 * scale, .94, i === 1);
+        });
+        grid.forEach((column, index) => column.forEach((p, row) => {
+            const bright = noise(111 + index * rows + row) > .93;
+            point(target, p, (bright ? 2.1 : 1.15) * scale, bright ? .9 : .3 + p.depth * .32);
+        }));
+    }
+
+    function render(seconds, cursor) {
+        if (!width || !height || !grid.length) return;
+        pointer = cursor;
+        context.clearRect(0, 0, width, height);
+        context.drawImage(backdrop, 0, 0, width, height);
+        positionMesh(seconds);
+        drawMesh(context);
+        const routes = [
+            { row: 2, time: .13, speed: .118 },
+            { row: 5, time: .46, speed: .144 },
+            { row: 7, time: .76, speed: .096 },
+        ];
+        routes.forEach(({ row, time, speed }, index) => {
+            const progress = ((time + seconds * speed) % 1) * (columns - 1);
+            const head = Math.floor(progress);
+            const start = grid[head][row];
+            const end = grid[head + 1][row];
+            const part = progress - head;
+            const position = { x: start.x + part * (end.x - start.x), y: start.y + part * (end.y - start.y) };
+            const warm = index === 1;
+            context.lineWidth = 1.2;
+            line(context, start, position, .87, warm);
+            if (head > 0) line(context, grid[head - 1][row], start, .43, warm);
+            halo(context, position, 27 * scale, .6, warm);
+            point(context, position, 2.7 * scale, 1, warm);
+        });
+    }
+
+    function resize(newWidth, newHeight, ratio) {
+        width = newWidth;
+        height = newHeight;
+        backdrop.width = Math.round(width * ratio);
+        backdrop.height = Math.round(height * ratio);
+        backdropContext.setTransform(ratio, 0, 0, ratio, 0, 0);
+        if (width && height) rebuildBackdrop();
+    }
+
+    return { resize, render };
+}
+
+function createWorkspaceNetwork(context) {
+    const columns = 4;
+    const rows = 3;
     const meshCount = columns * rows;
     const cornerNodes = [[9, 1], [31, 2], [56, 1], [3, 17], [19, 12], [6, 39], [34, 15]];
     const cornerLinks = [[0, 1], [1, 2], [0, 3], [0, 4], [1, 4], [3, 4], [3, 5], [4, 6], [2, 6]];
@@ -53,10 +272,7 @@ function drawNetwork(canvas) {
     let height = 0;
     let scale = 1;
     let spacing = 0;
-    let frame = 0;
-    let visible = false;
     let elapsed = 0;
-    let lastDraw = null;
     let pointer = null;
 
     function placeNetwork() {
@@ -75,10 +291,8 @@ function drawNetwork(canvas) {
                 nodes.push({ x: insetX + col * stepX, y: insetY + row * stepY, neighbors: [] });
                 if (col) links.push([index - 1, index]);
                 if (row) links.push([index - columns, index]);
-                if (col && row) {
-                    links.push((row + col) % 3 === 0
-                        ? [index - columns, index - 1]
-                        : [index - columns - 1, index]);
+                if (col && row && (col + row) % 2 === 0) {
+                    links.push([index - columns - 1, index]);
                 }
             }
         }
@@ -125,17 +339,19 @@ function drawNetwork(canvas) {
         context.fill();
     }
 
-    function render() {
+    function render(seconds, cursor) {
         if (!nodes.length) return;
+        elapsed = seconds;
+        pointer = cursor;
         positionNodes();
         context.clearRect(0, 0, width, height);
         context.strokeStyle = context.fillStyle = "#4de6fd";
-        context.lineWidth = .85 * scale;
+        context.lineWidth = .8 * scale;
         context.globalAlpha = .24;
         context.beginPath();
         context.roundRect(2, 2, width - 4, height - 4, 7 * scale);
         context.stroke();
-        context.globalAlpha = .46;
+        context.globalAlpha = .37;
         context.beginPath();
         for (const [from, to] of links) {
             context.moveTo(nodes[from].drawX, nodes[from].drawY);
@@ -167,52 +383,13 @@ function drawNetwork(canvas) {
         context.globalAlpha = 1;
     }
 
-    function tick(now) {
-        if (lastDraw === null || now - lastDraw >= 30) {
-            if (lastDraw !== null) elapsed += (now - lastDraw) / 1000;
-            lastDraw = now;
-            render();
-        }
-        frame = requestAnimationFrame(tick);
+    function resize(newWidth, newHeight, _ratio, seconds) {
+        width = newWidth;
+        height = newHeight;
+        elapsed = seconds;
+        if (width > 4 && height > 4) placeNetwork();
+        else nodes.length = 0;
     }
 
-    function syncAnimation() {
-        cancelAnimationFrame(frame);
-        frame = 0;
-        lastDraw = null;
-        const inFront = networkDialog.open === (canvas === dialogNetwork);
-        if (visible && inFront && !document.hidden && networkMotionEnabled) {
-            frame = requestAnimationFrame(tick);
-        }
-    }
-
-    const banner = canvas.closest(".ai-release-banner, .ai-workspace-zoom, .dialog-artwork");
-    banner?.addEventListener("pointermove", event => {
-        if (event.pointerType !== "mouse" || !networkMotionEnabled) return;
-        const bounds = canvas.getBoundingClientRect();
-        pointer = { x: event.clientX - bounds.left, y: event.clientY - bounds.top };
-    }, { passive: true });
-    banner?.addEventListener("pointerleave", () => { pointer = null; });
-
-    new ResizeObserver(() => {
-        const bounds = canvas.getBoundingClientRect();
-        const ratio = Math.min(devicePixelRatio || 1, 2);
-        width = bounds.width;
-        height = bounds.height;
-        canvas.width = Math.round(width * ratio);
-        canvas.height = Math.round(height * ratio);
-        context.setTransform(ratio, 0, 0, ratio, 0, 0);
-        if (width > 4 && height > 4) {
-            placeNetwork();
-            render();
-        } else {
-            nodes.length = 0;
-        }
-    }).observe(canvas);
-
-    new IntersectionObserver(([entry]) => {
-        visible = entry.isIntersecting;
-        syncAnimation();
-    }).observe(canvas);
-    return syncAnimation;
+    return { resize, render };
 }
