@@ -81,3 +81,18 @@
     opacity: .56;
 }
 .ai-workspace-zoom .zoom-badge { z-index: 1; }
+
+.network-motion {
+    color: var(--accent-light);
+    background: #10181deb;
+    border: 1px solid #36515a;
+    border-radius: 5px;
+    padding: 6px 10px;
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+}
+.network-motion:hover, .network-motion:focus-visible { border-color: var(--accent-light); }
+.ai-release-banner > .network-motion { position: absolute; right: 16px; bottom: 16px; z-index: 1; }
+.dialog-actions { display: flex; align-items: center; gap: 8px; }
+.dialog-artwork { position: relative; width: fit-content; max-width: 100%; margin: auto; }

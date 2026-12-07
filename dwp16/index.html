@@ -17,8 +17,8 @@
     <link rel="icon" href="../ic_logo.png" type="image/png">
     <link rel="stylesheet" href="../dwp16.css?v=7">
     <script src="../dwp16.js?v=2" defer></script>
-    <link rel="stylesheet" href="version-3.css?v=3">
-    <script src="network.js?v=3" defer></script>
+    <link rel="stylesheet" href="version-3.css?v=4">
+    <script src="network.js?v=4" defer></script>
     <script type="application/ld+json">
     {"@context":"https://schema.org","@type":"SoftwareApplication","name":"DWP-16","softwareVersion":"3.0.0","url":"https://dwp-plugin.com/dwp16/","image":"https://dwp-plugin.com/images/v3/overview.webp","description":"A 16-channel sampler and synth with sequencing, modulation, effects and local AI control.","applicationCategory":"MultimediaApplication","operatingSystem":"macOS, Windows","author":{"@type":"Person","name":"Yossi Barel"},"offers":{"@type":"Offer","priceCurrency":"USD","price":"79.00","url":"https://dwp-plugin.com/download.html#purchase"}}
     </script>
@@ -35,6 +35,7 @@
         <section class="hero wrap version-hero" id="agent" aria-labelledby="hero-title">
             <div class="ai-release-banner">
                 <div class="ai-release-network" aria-hidden="true"><canvas data-network></canvas></div>
+                <button type="button" class="network-motion" data-network-motion hidden>Play network</button>
                 <div class="ai-release-copy">
                     <p class="eyebrow"><span class="status-dot" aria-hidden="true"></span> DWP-16 / VERSION 3</p>
                     <h1 id="hero-title">Make sound.<br><em>Work with AI.</em></h1>
@@ -239,6 +240,10 @@
         <section class="wrap closing-cta" aria-labelledby="closing-title"><div><p class="eyebrow">START WITH SOMETHING FAMILIAR</p><h2 id="closing-title">End up somewhere new.</h2><p class="micro">Try DWP-16 with your own sounds.</p></div><div class="closing-actions"><a class="button" href="../download.html">Get the free trial <span aria-hidden="true">↗</span></a><a class="text-link" href="../download.html#purchase">Full license — $79 USD <span aria-hidden="true">↗</span></a></div></section>
     </main>
     <footer class="site-footer wrap"><div><a class="brand footer-brand" href="index.html"><img src="../ic_logo.png" alt="" width="28" height="28"><span>DWP-16<span class="brand-period">.</span></span></a><p class="micro">An instrument by Yossi Barel.</p></div><nav aria-label="Footer navigation"><a href="../guide.html">User guide</a><a href="../terms.html">Terms</a><a href="../privacy.html">Privacy</a><a href="../terms.html#refund-policy">Refunds</a><a href="mailto:dwp@dwp-plugin.com">Contact</a></nav></footer>
-    <dialog class="image-dialog" aria-labelledby="image-dialog-title"><div class="dialog-toolbar"><span id="image-dialog-title">DWP-16 / The interface</span><button class="dialog-close" type="button">Close <span aria-hidden="true">×</span></button></div><img class="dialog-image" alt=""><p class="dialog-caption"></p></dialog>
+    <dialog class="image-dialog" aria-labelledby="image-dialog-title">
+        <div class="dialog-toolbar"><span id="image-dialog-title">DWP-16 / The interface</span><div class="dialog-actions"><button type="button" class="network-motion" data-network-motion hidden>Play network</button><button class="dialog-close" type="button">Close <span aria-hidden="true">×</span></button></div></div>
+        <div class="dialog-artwork"><img class="dialog-image" alt=""><canvas class="ai-workspace-network" data-network aria-hidden="true" hidden></canvas></div>
+        <p class="dialog-caption"></p>
+    </dialog>
 </body>
 </html>

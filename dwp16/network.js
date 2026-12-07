@@ -1,6 +1,46 @@
 "use strict";
 
-document.querySelectorAll("[data-network]").forEach(drawNetwork);
+const reducedNetworkMotion = matchMedia("(prefers-reduced-motion: reduce)");
+const networkMotionButtons = [...document.querySelectorAll("[data-network-motion]")];
+const networkDialog = document.querySelector(".image-dialog");
+const dialogNetwork = networkDialog.querySelector("[data-network]");
+const networkWorkspace = document.querySelector(".ai-workspace-zoom");
+let networkMotionOverride = null;
+
+function isNetworkMotionEnabled() {
+    return networkMotionOverride ?? !reducedNetworkMotion.matches;
+}
+
+const networkAnimations = [...document.querySelectorAll("[data-network]")].map(drawNetwork);
+
+function syncNetworkMotion() {
+    const label = isNetworkMotionEnabled() ? "Pause network" : "Play network";
+    networkMotionButtons.forEach(button => { button.textContent = label; });
+    networkAnimations.forEach(sync => sync?.());
+}
+
+for (const button of networkMotionButtons) {
+    button.hidden = button.closest("dialog") !== null;
+    button.addEventListener("click", () => {
+        networkMotionOverride = !isNetworkMotionEnabled();
+        syncNetworkMotion();
+    });
+}
+
+networkWorkspace.addEventListener("click", () => {
+    if (!networkDialog.open) return;
+    dialogNetwork.hidden = false;
+    networkDialog.querySelector("[data-network-motion]").hidden = false;
+    syncNetworkMotion();
+});
+networkDialog.addEventListener("close", () => {
+    dialogNetwork.hidden = true;
+    networkDialog.querySelector("[data-network-motion]").hidden = true;
+    syncNetworkMotion();
+});
+reducedNetworkMotion.addEventListener("change", syncNetworkMotion);
+document.addEventListener("visibilitychange", syncNetworkMotion);
+syncNetworkMotion();
 
 function drawNetwork(canvas) {
     const context = canvas.getContext("2d");
@@ -8,13 +48,12 @@ function drawNetwork(canvas) {
     const backdropContext = backdrop.getContext("2d");
     if (!context || !backdropContext) return;
 
-    const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
     const columns = 23;
     const rows = 9;
     let width = 0;
     let height = 0;
     let frame = 0;
-    let visible = true;
+    let visible = false;
     let started = null;
     let grid = [];
     let baseGrid = [];
@@ -76,7 +115,7 @@ function drawNetwork(canvas) {
     }
 
     function positionMesh(seconds) {
-        const moving = !reducedMotion.matches;
+        const moving = isNetworkMotionEnabled();
         const radius = 124 * scale;
         for (let col = 0; col < columns; col++) {
             const u = col / (columns - 1);
@@ -139,9 +178,9 @@ function drawNetwork(canvas) {
         positionMesh(seconds);
         drawMesh(context);
         const routes = [
-            { row: 2, time: .13, speed: .079 },
-            { row: 5, time: .46, speed: .096 },
-            { row: 7, time: .76, speed: .064 },
+            { row: 2, time: .13, speed: .118 },
+            { row: 5, time: .46, speed: .144 },
+            { row: 7, time: .76, speed: .096 },
         ];
         routes.forEach(({ row, time, speed }, index) => {
             const progress = ((time + seconds * speed) % 1) * (columns - 1);
@@ -171,13 +210,17 @@ function drawNetwork(canvas) {
     function syncAnimation() {
         cancelAnimationFrame(frame);
         frame = 0;
-        if (visible && !document.hidden && !reducedMotion.matches) frame = requestAnimationFrame(tick);
-        else render(0);
+        const inFront = networkDialog.open === (canvas === dialogNetwork);
+        if (visible && inFront && !document.hidden && isNetworkMotionEnabled()) {
+            frame = requestAnimationFrame(tick);
+        } else if (visible && inFront) {
+            render(0);
+        }
     }
 
-    const banner = canvas.closest(".ai-release-banner, .ai-workspace-zoom");
+    const banner = canvas.closest(".ai-release-banner, .ai-workspace-zoom, .dialog-artwork");
     banner?.addEventListener("pointermove", event => {
-        if (event.pointerType !== "mouse" || reducedMotion.matches) return;
+        if (event.pointerType !== "mouse" || !isNetworkMotionEnabled()) return;
         const bounds = canvas.getBoundingClientRect();
         pointer = { x: event.clientX - bounds.left, y: event.clientY - bounds.top };
     }, { passive: true });
@@ -202,6 +245,5 @@ function drawNetwork(canvas) {
         visible = entry.isIntersecting;
         syncAnimation();
     }).observe(canvas);
-    reducedMotion.addEventListener("change", syncAnimation);
-    document.addEventListener("visibilitychange", syncAnimation);
+    return syncAnimation;
 }
