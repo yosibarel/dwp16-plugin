@@ -2,9 +2,9 @@
 
 const networkMotionButtons = [...document.querySelectorAll("[data-network-motion]")];
 const networkDialog = document.querySelector(".image-dialog");
-const dialogNetwork = networkDialog.querySelector("[data-network]");
+const dialogNetwork = networkDialog?.querySelector("[data-network]");
 const networkWorkspace = document.querySelector(".ai-workspace-zoom");
-let networkMotionEnabled = true;
+let networkMotionEnabled = !matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 const networkAnimations = [...document.querySelectorAll("[data-network]")].map(drawNetwork);
 
@@ -22,13 +22,13 @@ for (const button of networkMotionButtons) {
     });
 }
 
-networkWorkspace.addEventListener("click", () => {
-    if (!networkDialog.open) return;
+networkWorkspace?.addEventListener("click", () => {
+    if (!networkDialog?.open || !dialogNetwork) return;
     dialogNetwork.hidden = false;
     networkDialog.querySelector("[data-network-motion]").hidden = false;
     syncNetworkMotion();
 });
-networkDialog.addEventListener("close", () => {
+networkDialog?.addEventListener("close", () => {
     dialogNetwork.hidden = true;
     networkDialog.querySelector("[data-network-motion]").hidden = true;
     syncNetworkMotion();
@@ -63,13 +63,13 @@ function drawNetwork(canvas) {
         cancelAnimationFrame(frame);
         frame = 0;
         lastDraw = null;
-        const inFront = networkDialog.open === (canvas === dialogNetwork);
+        const inFront = Boolean(networkDialog?.open) === (canvas === dialogNetwork);
         if (visible && inFront && !document.hidden && networkMotionEnabled) {
             frame = requestAnimationFrame(tick);
         }
     }
 
-    const banner = canvas.closest(".ai-release-banner, .ai-workspace-zoom, .dialog-artwork");
+    const banner = canvas.closest(".ai-release-banner, .ai-workspace-zoom, .dialog-artwork, .product-visual");
     banner?.addEventListener("pointermove", event => {
         if (event.pointerType !== "mouse" || !networkMotionEnabled) return;
         const bounds = canvas.getBoundingClientRect();
