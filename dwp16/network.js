@@ -41,7 +41,7 @@ function drawNetwork(canvas) {
     if (!context) return;
     const network = canvas.closest(".ai-release-banner")
         ? createBannerNetwork(context)
-        : createWorkspaceNetwork(context);
+        : createWorkspaceNetwork(context, canvas.classList.contains("product-network"));
     if (!network) return;
 
     let frame = 0;
@@ -258,7 +258,10 @@ function createBannerNetwork(context) {
     return { resize, render };
 }
 
-function createWorkspaceNetwork(context) {
+function createWorkspaceNetwork(context, prominent) {
+    const movement = prominent ? 1.4 : 1;
+    const driftDistance = prominent ? 18 : 10;
+    const pointerDistance = prominent ? 25 : 16;
     const meshNodes = [
         [.08, .25], [.27, .15], [.45, .33], [.65, .20], [.87, .29],
         [.71, .54], [.90, .75], [.53, .79], [.31, .64], [.11, .80],
@@ -302,7 +305,7 @@ function createWorkspaceNetwork(context) {
             for (const [from, to] of cornerLinks) links.push([offset + from, offset + to]);
             const from = offset + cornerNodes.length - 1;
             links.push([from, target]);
-            signals.push({ from, to: target, startedAt: elapsed, duration: .64 + corner * .11, step: 0 });
+            signals.push({ from, to: target, startedAt: elapsed, duration: (.64 + corner * .11) / movement, step: 0 });
         });
     }
 
@@ -310,14 +313,15 @@ function createWorkspaceNetwork(context) {
         const radius = 148 * scale;
         nodes.forEach((node, i) => {
             const inMesh = i < meshNodes.length;
-            const drift = (inMesh ? 10 : 1.4) * scale;
-            const x = node.x + drift * Math.sin(elapsed * (.92 + .19 * (i % 3)) + i * 2.13);
-            const y = node.y + drift * Math.cos(elapsed * (1.02 + .17 * (i % 4)) + i * 1.71);
+            const drift = (inMesh ? driftDistance : 1.4) * scale;
+            const phase = elapsed * movement;
+            const x = node.x + drift * Math.sin(phase * (.92 + .19 * (i % 3)) + i * 2.13);
+            const y = node.y + drift * Math.cos(phase * (1.02 + .17 * (i % 4)) + i * 1.71);
             const dx = pointer ? pointer.x - x : 0;
             const dy = pointer ? pointer.y - y : 0;
             const distance = Math.hypot(dx, dy);
             const proximity = Math.max(0, 1 - distance / radius);
-            const limit = (inMesh ? 16 : 2.5) * scale;
+            const limit = (inMesh ? pointerDistance : 2.5) * scale;
             const pull = proximity ** 2 * Math.min(.52, limit / Math.max(distance, 1));
             node.drawX = x + dx * pull;
             node.drawY = y + dy * pull;
@@ -338,8 +342,8 @@ function createWorkspaceNetwork(context) {
         positionNodes();
         context.clearRect(0, 0, width, height);
         context.strokeStyle = context.fillStyle = "#4de6fd";
-        context.lineWidth = .8 * scale;
-        context.globalAlpha = .42;
+        context.lineWidth = (prominent ? 1.15 : .8) * scale;
+        context.globalAlpha = prominent ? .64 : .42;
         context.beginPath();
         for (const [from, to] of links) {
             context.moveTo(nodes[from].drawX, nodes[from].drawY);
@@ -356,7 +360,7 @@ function createWorkspaceNetwork(context) {
                 const next = signal.to;
                 const neighbors = nodes[next].neighbors.filter(node => node !== signal.from);
                 signal.startedAt += signal.duration;
-                signal.duration = .92 + corner * .16;
+                signal.duration = (.92 + corner * .16) / movement;
                 signal.from = next;
                 signal.to = neighbors[(signal.step++ + corner) % neighbors.length];
             }
@@ -365,8 +369,16 @@ function createWorkspaceNetwork(context) {
             const progress = (elapsed - signal.startedAt) / signal.duration;
             const x = from.drawX + (to.drawX - from.drawX) * progress;
             const y = from.drawY + (to.drawY - from.drawY) * progress;
-            point(x, y, 4, .15);
-            point(x, y, 2, .95);
+            if (prominent) {
+                context.shadowColor = "#4de6fd";
+                context.shadowBlur = 10 * scale;
+                point(x, y, 5, .35);
+                context.shadowBlur = 0;
+                point(x, y, 2.7, 1);
+            } else {
+                point(x, y, 4, .15);
+                point(x, y, 2, .95);
+            }
         });
         context.globalAlpha = 1;
     }
