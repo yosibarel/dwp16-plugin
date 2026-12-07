@@ -1,7 +1,6 @@
 "use strict";
 
-const network = document.querySelector("[data-network]");
-if (network) drawNetwork(network);
+document.querySelectorAll("[data-network]").forEach(drawNetwork);
 
 function drawNetwork(canvas) {
     const context = canvas.getContext("2d");
@@ -18,7 +17,10 @@ function drawNetwork(canvas) {
     let visible = true;
     let started = null;
     let grid = [];
+    let baseGrid = [];
     let scale = 1;
+    let lastDraw = -Infinity;
+    let pointer = null;
 
     function noise(index) {
         const value = Math.sin(index * 78.233 + 4.281) * 43758.5453;
@@ -64,18 +66,47 @@ function drawNetwork(canvas) {
     }
 
     function rebuildBackdrop() {
-        const target = backdropContext;
-        grid = Array.from({ length: columns }, (_, col) =>
+        baseGrid = Array.from({ length: columns }, (_, col) =>
             Array.from({ length: rows }, (_, row) => project(col, row)));
+        grid = baseGrid.map(column => column.map(vertex => ({ ...vertex })));
         scale = Math.max(.5, Math.min(1.15, width / 770));
+        backdropContext.clearRect(0, 0, width, height);
+        halo(backdropContext, grid[9][3], 125 * scale, .17);
+        halo(backdropContext, grid[17][6], 120 * scale, .15);
+    }
+
+    function positionMesh(seconds) {
+        const moving = !reducedMotion.matches;
+        const radius = 124 * scale;
+        for (let col = 0; col < columns; col++) {
+            const u = col / (columns - 1);
+            const edge = Math.sin(u * Math.PI);
+            for (let row = 0; row < rows; row++) {
+                const base = baseGrid[col][row];
+                const vertex = grid[col][row];
+                const phase = u * 9 - seconds * 1.15 + row * .28;
+                let x = base.x + (moving ? 3 * scale * edge * Math.sin(phase) : 0);
+                let y = base.y + (moving ? 9 * scale * edge * Math.cos(phase) : 0);
+                if (moving && pointer) {
+                    const dx = pointer.x - x;
+                    const dy = pointer.y - y;
+                    const attraction = Math.max(0, 1 - Math.hypot(dx, dy) / radius) ** 2 * .34 * edge;
+                    x += dx * attraction;
+                    y += dy * attraction;
+                }
+                vertex.x += (x - vertex.x) * (moving ? .24 : 1);
+                vertex.y += (y - vertex.y) * (moving ? .24 : 1);
+            }
+        }
+    }
+
+    function drawMesh(target) {
         const corner = [
             { x: width * .18, y: height * .18, column: 8, row: 1 },
             { x: width * .82, y: height * .15, column: 18, row: 6 },
             { x: width * .91, y: height * .72, column: 20, row: 4 },
             { x: width * .43, y: height * .76, column: 8, row: 6 },
         ];
-        halo(target, grid[9][3], 125 * scale, .17);
-        halo(target, grid[17][6], 120 * scale, .15);
         target.lineWidth = .8;
         for (let col = 0; col < columns; col++) {
             for (let row = 0; row < rows; row++) {
@@ -105,6 +136,8 @@ function drawNetwork(canvas) {
         if (!width || !height || !grid.length) return;
         context.clearRect(0, 0, width, height);
         context.drawImage(backdrop, 0, 0, width, height);
+        positionMesh(seconds);
+        drawMesh(context);
         const routes = [
             { row: 2, time: .13, speed: .079 },
             { row: 5, time: .46, speed: .096 },
@@ -128,7 +161,10 @@ function drawNetwork(canvas) {
 
     function tick(now) {
         if (started === null) started = now;
-        render((now - started) / 1000);
+        if (now - lastDraw >= 30) {
+            render((now - started) / 1000);
+            lastDraw = now;
+        }
         frame = requestAnimationFrame(tick);
     }
 
@@ -138,6 +174,14 @@ function drawNetwork(canvas) {
         if (visible && !document.hidden && !reducedMotion.matches) frame = requestAnimationFrame(tick);
         else render(0);
     }
+
+    const banner = canvas.closest(".ai-release-banner, .ai-workspace-zoom");
+    banner?.addEventListener("pointermove", event => {
+        if (event.pointerType !== "mouse" || reducedMotion.matches) return;
+        const bounds = canvas.getBoundingClientRect();
+        pointer = { x: event.clientX - bounds.left, y: event.clientY - bounds.top };
+    }, { passive: true });
+    banner?.addEventListener("pointerleave", () => { pointer = null; });
 
     new ResizeObserver(() => {
         const bounds = canvas.getBoundingClientRect();
