@@ -3,6 +3,7 @@
 const networkMotionButtons = [...document.querySelectorAll("[data-network-motion]")];
 const networkDialog = document.querySelector(".image-dialog");
 const dialogNetwork = networkDialog?.querySelector("[data-network]");
+const dialogMotionButton = networkDialog?.querySelector("[data-network-motion]");
 const networkWorkspace = document.querySelector(".ai-workspace-zoom");
 let networkMotionEnabled = !matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -25,12 +26,12 @@ for (const button of networkMotionButtons) {
 networkWorkspace?.addEventListener("click", () => {
     if (!networkDialog?.open || !dialogNetwork) return;
     dialogNetwork.hidden = false;
-    networkDialog.querySelector("[data-network-motion]").hidden = false;
+    if (dialogMotionButton) dialogMotionButton.hidden = false;
     syncNetworkMotion();
 });
 networkDialog?.addEventListener("close", () => {
-    dialogNetwork.hidden = true;
-    networkDialog.querySelector("[data-network-motion]").hidden = true;
+    if (dialogNetwork) dialogNetwork.hidden = true;
+    if (dialogMotionButton) dialogMotionButton.hidden = true;
     syncNetworkMotion();
 });
 document.addEventListener("visibilitychange", syncNetworkMotion);
