@@ -1,8 +1,8 @@
 {
   "schema": 2,
-  "version": "1.0.44",
-  "revision": 44,
+  "version": "1.0.45",
+  "revision": 45,
   "files": {
-    "Tutorial.json": "87be4d76ac3adfe5e163d7a1900a0ea5043ad657a3a699f2b357bcb09c669d96"
+    "Tutorial.json": "e13e27f16ebae4050504cb9835b9d1225c3f43fe0ce9dabfeb79cdc740a05e81"
   }
 }
