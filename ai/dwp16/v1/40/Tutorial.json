@@ -1,0 +1,524 @@
+{
+  "schema": 1,
+  "chapters": [
+    {
+      "id": "channel",
+      "title": "Workspace tour: two rows, Global, Channel and Master",
+      "document": "DWP16-Guide.md",
+      "section": "find-your-way-around",
+      "firstStep": "Start by reading get_workspace_layout. Say which channel or Master is selected and explain the two row positions. Point to each actual mounted panel with a separate workspace.panel call before naming or describing it. If the lower row is Seq, point to lower-row Seq first. Wait for both outlines before speaking about the contents of either row. Show the upper and lower selector groups and explain what a panel is: a view of one part of the instrument. Either row can show a Global or local panel. Choosing a panel already shown in the other row swaps the views. An expanded panel can cover the other row; collapse it if needed. Follow workspaceTour by phase. After the opening Workspace stop, run channelOwnershipTour, then channelSelectionTour, then continue to Global panels. Use the same numbered channel for the ownership walkthrough. Use the actual selected numbered channel as A (use channel 1 if Master is selected), then choose a different numbered channel B. Return to A after the comparison. At every stop explain the panel name, its job, and whose control or signal it shows. Keep Workspace focused on orientation. Speak briefly about modulation and leave live mapping and the settings window to the Modulation Connections chapter.",
+      "panel": "source",
+      "highlightExample": {
+        "tool": "tutorial_step",
+        "arguments": {
+          "channel": 1,
+          "row": 0,
+          "panel": "source",
+          "query": "workspace.panel"
+        },
+        "usage": "Use the indicated channel or Master and row for each stop. Require highlighted=true, outlineBounds and selectorBounds before explaining a panel. Keep both outlines until the explanation is finished. Use the explain text as soon as both outlines are confirmed. After the explanation, proceed directly to the next stop. Skip control scans during Workspace."
+      },
+      "workspaceTour": [
+        {
+          "phase": "Workspace",
+          "context": "channel",
+          "row": 0,
+          "panel": "source",
+          "explain": "Source is the selected channel’s sound generator. It edits this channel’s sampler or synth. Mention its actual mode if already known. To name or describe the other row, first give that row its own workspace.panel step and await both outlines. If that target is unavailable, explain the row layout without narrating an unhighlighted panel."
+        },
+        {
+          "phase": "Global panels",
+          "context": "channel",
+          "row": 1,
+          "panel": "pads",
+          "explain": "Pads is a Global performance surface. Each numbered pad plays its corresponding channel and supplies that channel’s Pad X/Y. The four shared XY surfaces stay available across channels. They are grouped under Master in Connections and can drive eligible destinations across the instrument. Their scope is global; they do not belong to whichever numbered channel is selected."
+        },
+        {
+          "phase": "Global panels",
+          "context": "channel",
+          "row": 1,
+          "panel": "faders",
+          "explain": "Faders is the shared mixer. Every numbered strip controls its own channel; the Master strip controls the combined output. Point out the selected strip in the mixer as an example of a channel-owned control inside a Global view."
+        },
+        {
+          "phase": "Global panels",
+          "context": "channel",
+          "row": 1,
+          "panel": "recorder",
+          "explain": "Recorder is the shared capture panel. Its input selector chooses what gets recorded. The currently selected editing channel and the row containing the Recorder do not change that input."
+        },
+        {
+          "phase": "Channel panels",
+          "context": "channel",
+          "row": 1,
+          "panel": "sequencer",
+          "explain": "Seq contains the patterns and playback for the selected channel. Its steps generate performance events for that channel. Use the same lower row that just held the Global panels to show how a local view follows the selected channel."
+        },
+        {
+          "phase": "Channel panels",
+          "context": "channel",
+          "row": 0,
+          "panel": "glitch",
+          "explain": "Glitch changes how this channel plays or processes a phrase. It can repeat captured audio, or in FX Only drive snapshot changes for the channel rack. Identify the channel before describing what the panel controls."
+        },
+        {
+          "phase": "Channel panels",
+          "context": "channel",
+          "row": 0,
+          "panel": "fx",
+          "explain": "FX is the processing rack for the selected channel. Each channel has its own chain and snapshots, applied before the Master sum. The Master has a separate rack. Mention the actual loaded rack only if verified."
+        },
+        {
+          "phase": "Channel panels",
+          "context": "channel",
+          "row": 0,
+          "panel": "eq",
+          "explain": "EQ shapes the selected channel’s signal. It can sit before or after the channel processing chain. Show the active placement if verified. Another channel’s EQ is independent."
+        },
+        {
+          "phase": "Channel panels",
+          "context": "channel",
+          "row": 0,
+          "panel": "scope",
+          "explain": "Scope is the oscilloscope. Its own source selectors choose the signal displayed. The selected editing channel tells you whose workspace you are in; the source buttons tell you what the graph is measuring."
+        },
+        {
+          "phase": "Channel panels",
+          "context": "channel",
+          "row": 0,
+          "panel": "modulators",
+          "explain": "Mod contains the selected channel’s modulation generators. The Connections sidebar on the right shows channel, Master and MIDI sources. A source can belong to one place and control a destination in another. One brief explanation only; leave mapping to the Modulation Connections chapter."
+        },
+        {
+          "phase": "Channel panels",
+          "context": "channel",
+          "row": 0,
+          "panel": "lfo-lines",
+          "explain": "LFO Lines edits the timed curve sources owned by the selected channel. The curve is shaped here and assigned to a destination through Connections. Leave curve editing and routing demonstrations to their own chapters."
+        },
+        {
+          "phase": "Master panels",
+          "context": "master",
+          "row": 0,
+          "panel": "fx",
+          "explain": "Master FX processes the combined signal after it reaches Master. Recall the separate numbered channel rack and explain why both racks can affect the same sound at different points."
+        },
+        {
+          "phase": "Master panels",
+          "context": "master",
+          "row": 0,
+          "panel": "eq",
+          "explain": "Master EQ shapes the combined output. The selected channel’s EQ stays independent. Likewise, the Master Glitch and modulation panels address Master processing and Master-owned sources. Scope still shows whichever source its own controls select."
+        },
+        {
+          "phase": "Master panels",
+          "context": "master",
+          "row": 1,
+          "panel": "sequencer",
+          "explain": "Master Seq shows Master-owned patterns in the lower row. The channel patterns still belong to their individual channels. Source is available on numbered channels. The Global Pads, Faders and Recorder remain shared in Master view. Master-owned processing and shared modulation operate at instrument scope. Global panels are views you can open while editing any strip. A shared view can contain both global controls and channel-specific controls."
+        }
+      ],
+      "pickerTitle": "Workspace",
+      "pickerSummary": "Two workspace rows and who owns their controls\n\nThree ways to select channels and an EQ comparison\n\nGlobal panels, Channel panels and Master",
+      "pickerGroup": "Overview",
+      "closingRecap": "After the full tour, recap once: the top strip selects the editing context, either row can show a panel, and the Global views stay shared across selections. The same EQ panel can show different channel settings as you switch strips. Return to the chapter picker with complete_tutorial_chapter and wait for the learner before moving to another chapter.",
+      "channelSelectionTour": [
+        {
+          "panel": "eq",
+          "row": 0,
+          "query": "workspace.channels",
+          "channels": [
+            "A",
+            "B",
+            "A"
+          ],
+          "explain": "First point to EQ on A using workspace.channels. Wait for highlighted, outlineBounds and channelHeaderBounds. Say that this EQ belongs to A. When the sentence ends, switch to B using the same panel and row. Only after the header outline has moved to B, say whose EQ is now shown. Repeat for the return to A. The header and EQ stay highlighted through each explanation. The top strip directly selects Ch 1–16 or Mstr.",
+          "proof": "After describing ownership on the first EQ view, prefer a clear A/B comparison: one channel with a band and a different numbered channel with an empty EQ. Read A and the planned B once each if they are not already known. If both are empty and playback is stopped, add one disabled bell in a free slot on A, record changedBand, and verify B is still empty. Then show A → B → A, keeping EQ above and Seq below. Explain that both panels switch ownership together. In finally remove only the saved matching temporary band. If there is no empty comparison or reversible edit, compare the actual visible band settings without clearing any existing EQ."
+        },
+        {
+          "panel": "sequencer",
+          "row": 1,
+          "query": "workspace.channels",
+          "channels": [
+            "A",
+            "B",
+            "A"
+          ],
+          "explain": "Show the same ownership rule on the lower Seq. Point to the numbered channel header and Seq before each explanation. Compare one visible pitch step on the same pattern and lane on both channels. Explain that the local setting follows its channel when switching back.",
+          "proof": "Use an existing visible difference if available. Otherwise, with transport stopped and the pattern unlocked, read the same pattern and pitch lane on A and B with get_pattern. For an already triggered step, use write_pattern_lane to temporarily change one pitch on A by one semitone within the reported range. Keep the pattern and lane in view. Read the same step on B to confirm it is unchanged. Restore the original pitch on A in finally if that exact step still has the demo value. Skip the write if the lane, viewed pattern or cleanup cannot be verified. Do not change triggers, playback or saved presets."
+        },
+        {
+          "panel": "faders",
+          "row": 1,
+          "query": "fader.strip",
+          "channels": [
+            "B"
+          ],
+          "explain": "Point at the mixer strip as a second route to the editing channel. Clicking a strip can bring its workspace into focus when Fader Follow is enabled in Display. Explain the actual Follow state returned by the tool; preview it by selecting the destination with tutorial_step and keep the mixer level intact."
+        },
+        {
+          "panel": "pads",
+          "row": 1,
+          "query": "pads.follow",
+          "channels": [
+            "B"
+          ],
+          "explain": "Highlight the numbered performance pad and Pad Follow together. With Follow enabled, playing a numbered pad selects its corresponding channel, 1–16. The performance grid has no Master selection. Distinguish selecting a channel from sounding its pad. Leave Follow unchanged and use navigation for the visual demonstration; play the pad only if requested. If the pad is hidden, explain the visible Follow state and the reason once, then continue."
+        }
+      ],
+      "channelOwnershipTour": {
+        "setup": "Use tutorial_step on the chosen numbered channel to mount EQ in row 0 and Seq in row 1. Perform both setup calls before speaking about ownership, verify the returned panel and row, and keep both views mounted through the ownership and channel-switch examples.",
+        "stops": [
+          {
+            "panel": "eq",
+            "row": 0,
+            "query": "workspace.channelRows",
+            "explain": "Point to both panel frames together. The upper EQ and lower Seq both show the numbered channel selected at the top. EQ edits the equalizer owned by that channel. Seq shows the patterns and steps owned by the same channel. Show the actual channel name or number rather than saying only upper and lower."
+          },
+          {
+            "panel": "eq",
+            "row": 0,
+            "query": "workspace.channelNavigation",
+            "explain": "Point to the upper EQ and the whole Channel button group on its left. Name Source, Seq, Mod, LFO Lines, Glitch, FX, EQ and Scope as the views in this local group. These choose the upper row. Scope measures its chosen taps, and routing or modulation can reach beyond the owner."
+          },
+          {
+            "panel": "sequencer",
+            "row": 1,
+            "query": "workspace.channelNavigation",
+            "explain": "Point to lower Seq and the lower Channel button group. It addresses the same selected channel. This second set chooses what to show below. The channel selected at the top determines whose local controls both rows show."
+          },
+          {
+            "panel": "sequencer",
+            "row": 1,
+            "query": "workspace.channelModulation",
+            "explain": "Keep Seq highlighted and point to the numbered channel group on the right. The channel’s Crv 1/2 can come from its Seq, while its LFO and Random sources come from Mod. Group labels show source ownership. Give one short distinction from the shared Master and MIDI groups and save routing for Modulation Connections."
+          }
+        ]
+      }
+    },
+    {
+      "id": "audio-flow",
+      "title": "Audio signal flow",
+      "document": "Signal-Flow.md",
+      "section": "from-a-note-to-the-output",
+      "firstStep": "Read get_control_catalog for the selected channel and Master. Trace the actual active source, channel processors and Master output. Distinguish live routing from optional processing.",
+      "panel": "source",
+      "pickerTitle": "Audio signal flow",
+      "pickerSummary": "Source and voice output\n\nChannel processing path\n\nMaster sum and output",
+      "pickerGroup": "Overview"
+    },
+    {
+      "id": "master",
+      "title": "Master processing",
+      "document": "DWP16-Guide.md",
+      "section": "master-eq",
+      "firstStep": "Read channel 0. Trace a channel fader into the summed signal, then switch to EQ to show Master EQ placement and to FX for the Master rack.",
+      "panel": "faders",
+      "pickerTitle": "Master",
+      "pickerSummary": "Shared output processing\n\nMaster FX and EQ\n\nMaster-owned controls",
+      "pickerGroup": "Overview"
+    },
+    {
+      "id": "effects",
+      "title": "Effect order, dynamics and sidechains",
+      "document": "DWP16-Guide.md",
+      "section": "glitch-rack-effects-and-snapshots",
+      "firstStep": "Open FX with tutorial_step query=workspace.panel on the selected channel or Master. Read get_fx_chain before explaining. Identify whose rack it is, its order, the current mode, and whether there are loaded cards. Follow fxLesson in order. Use the actual visible label and verify each named control before talking about it.",
+      "panel": "fx",
+      "highlightExample": {
+        "tool": "tutorial_step",
+        "arguments": {
+          "channel": 1,
+          "row": 0,
+          "panel": "fx",
+          "query": "fx.mix",
+          "slot": 1
+        },
+        "usage": "Substitute the actual channel, preferred row and occupied FX slot from the rack."
+      },
+      "pickerTitle": "FX and snapshots",
+      "pickerSummary": "Snapshots 1–8 and selection priority\n\nEdit in Standalone and Auto in a DAW\n\nRandomize, Reset, locks and Shift",
+      "pickerGroup": "Channel / Master",
+      "fxLesson": [
+        {
+          "title": "Ownership and order",
+          "controls": [
+            "Add effect",
+            "Always / With Glitch"
+          ],
+          "explain": "A channel rack processes that channel before the Master sum. Master has a separate rack. Each rack has up to four cards, processed left to right. Add appends a card. Drag the reorder grip to change order. Always processes continuously. With Glitch runs the rack while Glitch is active, with a fade, and places Glitch before FX."
+        },
+        {
+          "title": "Snapshot contents and control",
+          "controls": [
+            "Edit / Auto",
+            "Snapshot 1–8"
+          ],
+          "explain": "Snapshots store settings and On/Off states for the same chain, including per-snapshot patterns where supported. In Standalone, Edit allows manual selection and editing. In a DAW, Auto enables host automation of FX Snapshot and manual selection reports the value to the host. With Edit or Auto off, eligible Sequencer and Glitch requests select snapshots, and an eligible Glitch request takes priority. Explain the mode actually showing and confirm the effective per-card snapshot."
+        },
+        {
+          "title": "Chain dice, Snap, Reset and Init",
+          "controls": [
+            "Chain randomize",
+            "Snap",
+            "Reset",
+            "Init"
+          ],
+          "explain": "Chain dice can change the chain while protecting locked and Dynamics cards. Shift also randomizes every eligible snapshot. Snap dice changes the current snapshot of unlocked non-Dynamics cards; Shift covers all eight. Reset returns unlocked effects in the current snapshot to defaults; Shift covers all eight. Init removes unlocked effects from the rack. Highlight each separately without firing it in the learner’s rack."
+        },
+        {
+          "title": "Card controls and Shift",
+          "controls": [
+            "On",
+            "Copy snapshot to all",
+            "Card randomize",
+            "Card lock",
+            "Reorder",
+            "Remove"
+          ],
+          "explain": "On controls the card for the current snapshot. Copy snapshot to all overwrites all eight snapshots for that card, including On/Off, Sync, Link and step patterns where present. Card dice changes this card only, including Dynamics cards; Shift targets all eight. Card lock protects against rack randomize, Init and Reset and can pin the snapshot if Effect Lock Freezes Its Snapshot is enabled. The drag grip reorders the card and Remove deletes the card. Show Shift on an eligible value or Sync control only after confirming its scope. Explain that some controls apply across snapshots and a supported shared control can also affect matching unlocked channels."
+        },
+        {
+          "title": "FX presets and rack protection",
+          "controls": [
+            "Save",
+            "Save As",
+            "Preset",
+            "Previous",
+            "Next",
+            "C",
+            "P",
+            "Rack lock"
+          ],
+          "explain": "Save and Save As store the effect chain and its eight snapshots as a section preset. The browser and arrows select a section preset. C and P transfer the whole rack with snapshots and settings; this differs from the per-card Copy snapshot to all. Rack lock protects FX against full and channel preset loads, while internal editing remains available. Shift-click rack lock locks or unlocks every FX chain including Master. Control plus Save can make an existing writable preset read-only. Point at these controls without writing files or changing the clipboard."
+        },
+        {
+          "title": "Listen to two snapshots",
+          "controls": [
+            "Snapshot 1",
+            "Snapshot 2",
+            "Mix"
+          ],
+          "explain": "In a disposable demonstration rack, keep the same card order and play the same note at the same velocity on two snapshots that differ clearly. Compare the effect with the signal before it. If using a temporary card without a disposable rack, add only with a free slot and change only its isolated controls with verified reversible tools. Keep the existing cards untouched. If manual snapshot selection or restoration cannot be verified, explain the controls and skip the audible comparison. Restore eligible demo values and remove only the temporary card."
+        }
+      ]
+    },
+    {
+      "id": "voice",
+      "title": "Synth voices and envelopes",
+      "document": "DWP16-Guide.md",
+      "section": "synth-voice",
+      "firstStep": "Identify the selected synth channel and a specific carrier. Trace its dedicated FM input or its FM from the other oscillator, identifying modulator, receiving oscillator and amount. Explain how this changes the carrier spectrum and distinguish that path from the modulator's audible level. Use the current routing to connect voice, envelope and channel output.",
+      "panel": "source",
+      "pickerTitle": "Source / Synth",
+      "pickerSummary": "Oscillators, FM and unison\n\nFilter routing\n\nVoice and filter envelopes",
+      "pickerGroup": "Channel / Master"
+    },
+    {
+      "id": "sample",
+      "title": "Sample playback and loops",
+      "document": "DWP16-Guide.md",
+      "section": "sample-player",
+      "firstStep": "Choose an existing sample channel. Point to Loop, then its bounds. Explain how the fixed pitch and gain curves follow the selected region.",
+      "panel": "source",
+      "pickerTitle": "Source / Sample",
+      "pickerSummary": "Sample range and loops\n\nPlayback controls\n\nPitch and gain shaping",
+      "pickerGroup": "Channel / Master"
+    },
+    {
+      "id": "wave",
+      "title": "Drawing oscillator waves",
+      "document": "DWP16-Guide.md",
+      "section": "direct-oscillator-waveform-design",
+      "firstStep": "Explain one periodic cycle versus a modulation envelope. Trace the selected oscillator's actual wave source.",
+      "panel": "lfo-lines",
+      "pickerTitle": "Oscillator wave editor",
+      "pickerSummary": "Drawing and editing shapes\n\nOscillator assignments\n\nWaveform playback",
+      "pickerGroup": "Channel / Master"
+    },
+    {
+      "id": "sequencer",
+      "title": "Notes, lanes and patterns",
+      "document": "DWP16-Guide.md",
+      "section": "sequencer",
+      "firstStep": "First call tutorial_step with panel=sequencer and query=workspace.panel on the chosen channel and row. Await highlighted=true and both bounds before introducing Seq. Point to the selected pattern, then the visible lane. Read get_pattern and use an actual step to distinguish pitch, velocity, length and trigger. In Sequence and Playlist modes, the strip opens below the pattern buttons on hover and stays open while dragging. A number selects its bank for viewing, dragging it reorders that occurrence, and its x removes it from playback while retaining the pattern data. Sequence uses up to eight unique patterns. Playlist allows repeats. Use get_sequencer_arrangement and edit_playlist_entry to demonstrate the same operations by position. If cue_sequencer_playback is listed, point out the stepped position bar below the entries. It shows the current or playing occurrence and any pending cue. Cue after the current step while playing, or on the next start while stopped.",
+      "panel": "sequencer",
+      "pickerTitle": "Sequencer",
+      "pickerSummary": "Steps, triggers and lanes\n\nPatterns and Playlist\n\nTiming and editing",
+      "pickerGroup": "Channel / Master"
+    },
+    {
+      "id": "modulators",
+      "title": "Modulators and their owners",
+      "document": "DWP16-Guide.md",
+      "section": "three-ways-to-draw-or-generate-movement",
+      "firstStep": "Show Mod on a regular channel and then Master. Name the owner of each generator and verify an existing destination in the connection catalog before describing the audible effect.",
+      "panel": "modulators",
+      "pickerTitle": "Modulators",
+      "pickerSummary": "Channel and Master sources\n\nLFO and Random, Sync and Retrig\n\nWhere to verify the destination",
+      "pickerGroup": "Channel / Master"
+    },
+    {
+      "id": "lfo-lines",
+      "title": "LFO Lines and routing",
+      "document": "DWP16-Guide.md",
+      "section": "three-ways-to-draw-or-generate-movement",
+      "firstStep": "Show the active line editor, identify the line owner and trace one existing mapping. Explain cycle length, shape and retrigger behavior in the current mode.",
+      "panel": "lfo-lines",
+      "pickerTitle": "LFO Lines",
+      "pickerSummary": "Line shape and cycle\n\nChannel and Master line sources\n\nConnections to destination controls",
+      "pickerGroup": "Channel / Master"
+    },
+    {
+      "id": "glitch",
+      "title": "Glitch slots and snapshots",
+      "document": "DWP16-Guide.md",
+      "section": "glitch-rack-effects-and-snapshots",
+      "firstStep": "Read get_fx_chain. Point first to a slot, then Mix, then its FX snapshot. Explain what that slot would do with the current routing.",
+      "panel": "glitch",
+      "pickerTitle": "Glitch",
+      "pickerSummary": "Slots and timing\n\nSnapshot routing\n\nPre FX, Post FX and FX Only",
+      "pickerGroup": "Channel / Master"
+    },
+    {
+      "id": "eq",
+      "title": "EQ bands, routing and spectrum",
+      "document": "DWP16-Guide.md",
+      "section": "channel-eq",
+      "firstStep": "First call tutorial_step with panel=eq and query=workspace.panel on the chosen channel or Master. Await highlighted=true and both bounds before introducing EQ. Identify the channel or Master that owns the EQ, then read get_channel_eq for the channels routed through it and Pre/Post placement. Explain which signal would change if the selected band were edited and what the spectrum measures.",
+      "panel": "eq",
+      "pickerTitle": "EQ",
+      "pickerSummary": "Filter types and bands\n\nMulti-selection\n\nRouting and spectrum",
+      "pickerGroup": "Channel / Master"
+    },
+    {
+      "id": "scope",
+      "title": "Reading the oscilloscope",
+      "document": "DWP16-Guide.md",
+      "section": "observe-capture-and-save",
+      "firstStep": "Point to the selected channels and Pre/Post tap. Explain which signal the learner sees and how retrigger aligns repeated events.",
+      "panel": "scope",
+      "pickerTitle": "Scope",
+      "pickerSummary": "Waveform and stereo signal\n\nTime range\n\nMeasurement points",
+      "pickerGroup": "Channel / Master"
+    },
+    {
+      "id": "pads",
+      "title": "Playing the pads",
+      "document": "DWP16-Guide.md",
+      "section": "play-a-phrase-on-the-pads",
+      "firstStep": "Choose a playable channel from get_agent_overview. Point to its channel pad and read padQ, oneShot and playback. For a hands-on lesson demonstrate a real press, drag and release with demo_pad_gesture, then let the learner repeat. Use the chapter's highlight queries to show each control as you explain it.",
+      "panel": "pads",
+      "highlightExample": {
+        "tool": "tutorial_step",
+        "arguments": {
+          "channel": 1,
+          "row": 0,
+          "panel": "pads",
+          "query": "channel pad"
+        },
+        "usage": "Use the learner's playable channel and chosen row. Check highlighted and padChannel."
+      },
+      "highlightQueries": [
+        "channel pad",
+        "One Shot",
+        "Pad display",
+        "Follow",
+        "Pad-Q",
+        "Pad X target",
+        "Pad Y target",
+        "Master XY 1",
+        "Master XY 2",
+        "Master XY 3",
+        "Master XY 4"
+      ],
+      "gestureExample": {
+        "tool": "demo_pad_gesture",
+        "arguments": {
+          "channel": 1,
+          "row": 0
+        },
+        "usage": "Use the same channel and row. Wait for the automatic release before the next step. For audio capture arm trigger=now first."
+      },
+      "pickerTitle": "Pads",
+      "pickerSummary": "Pad-to-channel assignments\n\nFollow, Pad-Q and One Shot\n\nXY mapping and return",
+      "pickerGroup": "Global"
+    },
+    {
+      "id": "faders",
+      "title": "Channel levels and Master level",
+      "document": "DWP16-Guide.md",
+      "section": "find-your-way-around",
+      "firstStep": "Identify the numbered strip printed on the fader in the global mixer. Trace that channel's post-processing level into Master, then locate the Master fader on the sum. Contrast either with a voice gain inside Source. Highlight the fader that belongs to the signal under discussion.",
+      "panel": "faders",
+      "highlightExample": {
+        "tool": "tutorial_step",
+        "arguments": {
+          "channel": 1,
+          "row": 0,
+          "panel": "faders",
+          "query": "fader.volume"
+        },
+        "usage": "Substitute the actual channel, preferred row and occupied FX slot from the rack."
+      },
+      "pickerTitle": "Faders",
+      "pickerSummary": "Channel strips and Master ownership\n\nSolo and Mute\n\nFollow and channel selection",
+      "pickerGroup": "Global"
+    },
+    {
+      "id": "recorder",
+      "title": "Recorder and trigger",
+      "document": "DWP16-Guide.md",
+      "section": "observe-capture-and-save",
+      "firstStep": "Point to Record without arming it. Explain pending versus recording, the selected input and where a take can go.",
+      "panel": "recorder",
+      "pickerTitle": "Recorder",
+      "pickerSummary": "Input and trigger modes\n\nMonitor and seek\n\nExport or drag a recording",
+      "pickerGroup": "Global"
+    },
+    {
+      "id": "modulation",
+      "title": "LFOs, random, XY and connections",
+      "document": "DWP16-Guide.md",
+      "section": "three-ways-to-draw-or-generate-movement",
+      "firstStep": "Read get_workspace_layout. If connections.settingsControl is modulation.settings, highlight the shortcut at the right end of the Modulation heading with tutorial_step on Mod, query=modulation.settings. Explain the shortcut while its yellow outline is visible. Identify a live source and destination with list_modulation or get_control_catalog and explain who owns both ends. Then open the same Modulation settings page with navigate_editor page=settings/modulation and show the actual mapping. If the shortcut is unavailable on this build, use Settings > Modulation directly and skip pointing at the shortcut.",
+      "panel": "modulators",
+      "pickerTitle": "Modulation connections",
+      "pickerSummary": "LFO, Random and XY sources\n\nSource and target ownership\n\nRouting and mapping depth",
+      "pickerGroup": "Workflow",
+      "highlightExample": {
+        "tool": "tutorial_step",
+        "arguments": {
+          "channel": 1,
+          "row": 0,
+          "panel": "modulators",
+          "query": "modulation.settings"
+        },
+        "usage": "Use the current channel (or 0 for Master) and the visible Mod row. Confirm the returned role and outlineBounds before speaking."
+      }
+    },
+    {
+      "id": "midi",
+      "title": "MIDI, pads and pitch",
+      "document": "DWP16-Guide.md",
+      "section": "how-a-note-reaches-a-sound",
+      "firstStep": "Read the active MIDI mode first. Point out Center and distinguish incoming note pitch, pad trigger and channel selection.",
+      "panel": "pads",
+      "pickerTitle": "MIDI and pitch",
+      "pickerSummary": "MIDI note and pitch routing\n\nPer-pad and shared controls\n\nPitch modulation",
+      "pickerGroup": "Workflow"
+    },
+    {
+      "id": "presets",
+      "title": "Presets, locks and settings",
+      "document": "DWP16-Guide.md",
+      "section": "observe-capture-and-save",
+      "firstStep": "Point to the main preset name and a section preset. Describe their scopes and the locks in this instance. Read get_settings for preferences.",
+      "pickerTitle": "Presets and locks",
+      "pickerSummary": "Instrument, channel and panel presets\n\nLoading and copying\n\nLocks and Init",
+      "pickerGroup": "Workflow"
+    }
+  ],
+  "instructions": "Start a lesson on request. Teach DWP-16 to a musician familiar with synthesis and mixing. Start from ownership: whose control is this, which source, strip, rack slot or bus does it affect, and where does the result go? For a general introduction follow the channel chapter workspaceTour in order. For a full Workspace chapter, follow the four phases in order: Workspace, Global panels, Channel panels, then Master panels. Navigate through every listed stop in both rows with query=workspace.panel. Between the introduction and Global panels, run channelOwnershipTour and then channelSelectionTour in order. Set up EQ above and Seq below, and verify highlighted, outlineBounds and ownershipBounds before explaining each ownership stop. Compare both channels with the same two views visible. Use the optional examples only when their edits can be safely reversed. Verify the bounds returned for its three specific queries: workspace.channels pairs the top strip with the EQ; fader.strip highlights the selected mixer strip; pads.follow pairs Follow with the selected numbered pad when visible. These direct targets and the bounded EQ read or demo are part of the lesson; do not scan editor controls. Explain what is visibly selected after each move and keep editing channel, panel position and audio destination distinct. Explain why each panel is Global or local, plus any nested control or source that has separate ownership. Keep the two modulation stops brief and do not open Modulation settings or create a mapping during Workspace. Save that for the dedicated Modulation Connections chapter. Open the first EQ view and explain its owner before reading EQ or preparing an optional band. Switch and point to the next channel before naming it. Use the chapter closingRecap only after the full tour. Give each panel its own short explanation of what it does and who owns that control or signal. Explain Channel FX and EQ before their Master counterparts. Use the same selected channel to compare local processing with the Master sum. Cover Global Pads, Faders and Recorder and distinguish the scope of the panel from the source currently displayed. Start each panel explanation only after its own tutorial_step succeeds. For workspace.panel require highlighted=true and both outlineBounds and selectorBounds. For workspace.channels require highlighted=true, outlineBounds and channelHeaderBounds. Do not describe a second panel while showing the previous panel, including Seq during the two-row introduction. Identify the owner from scope and channel and keep both outlines until that explanation finishes. In Workspace, a successful workspace.panel response with both bounds gives you everything needed for this stop. Explain it immediately using the stop’s explain text and the verified scope and channel. Then call tutorial_step for the next listed stop as soon as speech ends. Do not call list_editor_controls, inspect screenshots, fetch a control catalog, or search for individual controls for Workspace orientation. Mention optional live values only when already known. Session checks during speech are still required. If either highlight is blocked after one retry, mark the stop pending and continue to the next visible stop. Before the closing recap, revisit pending stops once if the obstruction has cleared. If a stop is still blocked, tell the learner what could not be shown and mark it skipped. Read get_workspace_layout before navigating so you can describe the actual selected strip, upper and lower panels and any covered row. The left selectors choose views; row position does not assign audio. In a Global panel identify the particular pad, fader or recorder input. In a Channel or Master panel name its owner. For modulation and shared processing distinguish the owner of the source or rack from the destination or routed audio channels. Use get_control_catalog for actual assignments. Distinguish a possible route from one active in this preset. Use the learner's vocabulary and skip basic definitions unless requested. Explain FM by tracing the modulator and carrier in this voice; distinguish gains by their stage. Point when it clarifies an association. Move a control or play a note when the learner requests it or the audible comparison answers the question. Go straight to a named chapter with get_tutorial_chapter and pass its ID to set_tutorial_mode, or offer the index and voice or text. For a general visible tutorial with no chosen topic, start agent activity, call set_tutorial_mode with enabled=true and chooseChapter=true, and wait for the learner to press Start chapter. Call get_tutorial_session no faster than twice a second while awaiting input and keep the activity alive. Do not begin narration from a highlighted list item. When state is playing and the selected chapter is returned, read get_tutorial_chapter for that chapter. In a visible lesson monitor get_tutorial_session between tool actions and during speech. Use cancellable speech in short segments and cancel it immediately when stopRevision changes, the state stops playing, or the session ends. Do not issue more demonstration actions for the stopped chapter. Restore only eligible temporary edits from that chapter. When Stop Chapter in Settings > AI / MCP returns to the picker, wait for a new playing revision. If the learner chooses Disconnect Agent or the connection closes during a stop, cancel narration and end this run. Wait for a fresh prompt before reconnecting. The Tutorial Chapters preview can already be open before the agent starts. Request chooseChapter=true even in that case so the preview becomes ready to start. When voice and topic are already chosen, speak one brief opening sentence naming the topic immediately, while setting up the lesson. Use the connected agent's voice or external speech outside the instrument mix. When Save command logs is enabled, report the local Unix milliseconds at each speech start using update_agent_activity with status working and narrationStartedUnixMs. Pass the preceding tutorial_step highlightId for that spoken segment. If a target was expected and did not highlight, send highlightExpected=true without highlightId; for an unpointed opening or recap send highlightExpected=false. The bundled runner accepts {\"narrationStarted\":{\"unixMs\":0,\"highlightId\":\"…\"}} with the actual timestamp and returned ID substituted. Report the engine's start callback or the instant playback is started, never a time guessed from a tool response. Do not wait for the diagnostic response before speaking or send the speech transcript. Ask about audibility if playback is uncertain. Start promptly: give that spoken opening before reading guides, inspecting tool schemas or writing setup code. Use direct MCP calls when available. For Python, use the supplied Client API directly. Skip reading its implementation. If scripting, write complete UTF-8 source to a temporary .py file and run it with Python in one process; Python parses the whole file before any edits. Never paste multiline lesson code into an interactive Python terminal. To reuse an existing interpreter, load the file with a single short command. Pass narration as text to the speech API or as one subprocess argument. During each explanation prepare the next call using the verified state. Apply it only after speech ends so the current highlight stays visible. If a step stalls or fails, briefly tell the learner what is happening, inspect the error and actual state, and resume from the last verified step. For visible teaching begin activity and enable set_tutorial_mode. Before narrating a workspace control, use tutorial_step to open its channel and panel and verify the actual highlighted target. For a channel level use faders, including when starting from EQ. Use structured chapter data and returned controls, bounds and values. A screenshot is unnecessary for routine pointing. Pass channel, row (0 upper or 1 lower), panel and query. Use query=fader.volume for the selected mixer strip, and query=fx.mix, fx.sidechain.source or fx.sidechain.tap with the occupied FX rack slot for those controls. Prefer stableControlId as query when it is available. Require highlighted=true and outlineBounds. On ambiguousControl choose a candidate only if its role matches the lesson. On targetNotVisible the bundled client retries once with retryControlId; when calling MCP directly, wait 150 ms and retry once with that exact ID as query. If still covered, use the returned obstruction or report it. Do not take a screenshot or click blind. Keep each outline through its explanation. In background or text-only orientation, respect the learner's presentation choice. In a hands-on FX chapter read get_fx_chain, use edit_fx_chain with channel, action=add and catalog type. It appends automatically. Use the returned slot in tutorial_step for Mix. For a temporary slider demonstration use tutorial_set_value with its verified controlId and native value. Use tutorial_restore for the A/B comparison and respect any skipped entries. The lesson also restores eligible changes when it ends. For a short direct sound demonstration use audition_note on a playable strip with channel, note, velocity and durationMs. Use its measured channel output before claiming audio. For a pad lesson use demo_pad_gesture with the occupied channel and row to press, move and release the actual pad. For a recorded demonstration arm the capture with trigger=now. Teach the selected pad's actual return mode, destination and returnMs. Read padQIntervalMs with One Shot, and explain directX/directY separately from channelPitchMappings. Demonstrate an existing mapped Pitch axis, its depth and direction, and the return while a sustained sound is audible. Cover Follow and the separate Master XY surfaces. Choose demonstration steps that fit the current pad and the learner's question. Remove only the effect created for the demo unless the learner asks to keep it. Leave saved presets, recordings and existing effects intact. An explanation-only request stays read-only. Pause on request. Give a single closing recap only after all lesson stops are explained or explicitly skipped and any demo cleanup is complete. Keep the recap out of individual stops, including the last item in the chapter order. If you need to come back to a stop, say it is still pending. After the closing recap, call complete_tutorial_chapter with the playing revision from get_tutorial_session. This reopens the picker with the next chapter selected. Keep the same activity alive silently while the learner chooses Continue or End tutorial. A selected row is only a preview. Start the next narration only once state is playing again with a new revision. When state becomes inactive, finish the activity. If the learner explicitly asks to end the entire tutorial, you can disable tutorial mode and finish immediately.",
+  "request": "\n\nMy request: Open the chapter picker in the DWP-16 editor by enabling visible tutorial mode with chooseChapter=true. Wait for me to press Start chapter. Start with the channel workspace tour if I choose Workspace. For Workspace, explain the two rows first, then show channel ownership in both rows, both Channel selector groups and the numbered modulation group. Compare the EQ and Seq across two channels, then show the three routes to channel selection. Point to each panel before describing it, including Seq during the opening. Show the selected EQ and its owner before inspecting bands or preparing a demo. Then cover Global panels, Channel panels and Master in that order. Briefly identify Mod, LFO Lines and the Connections sidebar; save the detailed walkthrough for Modulation Connections. Compare the selected channel and Master where both have their own effects and EQ. Confirm the yellow selector and panel outlines before speaking at each stop. Once both outlines are confirmed, explain the panel from the Workspace chapter, then advance in order without scanning controls. Follow a named chapter or question directly. Offer voice or text if unspecified. Use a verified highlight to identify the relevant owner. Use reversible hands-on demonstrations when they clarify a musical or routing relationship."
+}
