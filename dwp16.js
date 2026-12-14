@@ -48,18 +48,94 @@ document.querySelectorAll(".products-menu").forEach(menu => {
         }
     });
 });
+// Load the player only after a deliberate click. Keep playback independent of analytics.
+function trackDwpVideo(link, action, percent) {
+    if (typeof window.gtag !== "function") return;
+    const params = { product: "DWP-16", video_id: link.dataset.videoId,
+        video_title: link.dataset.videoTitle, placement: link.dataset.placement };
+    if (percent !== undefined) params.video_percent = percent;
+    try { window.gtag("event", "dwp16_video_" + action, params); } catch {}
+}
+
+let dwpYoutubeReady;
+function monitorDwpVideo(link, iframe) {
+    if (!window.gtag) return;
+    if (!dwpYoutubeReady) {
+        dwpYoutubeReady = new Promise(resolve => {
+            if (window.YT?.Player) return resolve(window.YT);
+            const previous = window.onYouTubeIframeAPIReady;
+            window.onYouTubeIframeAPIReady = () => {
+                resolve(window.YT);
+                if (typeof previous === "function") previous();
+            };
+            const script = document.createElement("script");
+            script.src = "https://www.youtube.com/iframe_api";
+            document.head.appendChild(script);
+        });
+    }
+    dwpYoutubeReady.then(YT => {
+        let timer, started = false, completed = false;
+        const seen = new Set();
+        const stop = () => clearInterval(timer);
+        function state({target}) {
+            stop();
+            const current = target.getPlayerState();
+            if (current === YT.PlayerState.PLAYING) {
+                if (!started) trackDwpVideo(link, "start", 0);
+                started = true;
+                timer = setInterval(() => {
+                    const duration = target.getDuration();
+                    if (!(duration > 0)) return;
+                    const percent = 100 * target.getCurrentTime() / duration;
+                    for (const point of [25, 50, 75]) {
+                        if (percent >= point && !seen.has(point)) {
+                            seen.add(point);
+                            trackDwpVideo(link, "progress", point);
+                        }
+                    }
+                }, 1000);
+            } else if (started && !completed && current === YT.PlayerState.ENDED) {
+                completed = true;
+                trackDwpVideo(link, "complete", 100);
+            }
+        }
+        new YT.Player(iframe, { events: { onReady: state, onStateChange: state,
+            onError: () => { stop(); trackDwpVideo(link, "error"); } } });
+        window.addEventListener("pagehide", stop, {once:true});
+    }).catch(() => {});
+}
+
+document.querySelectorAll(".lesson-video [data-video-id]").forEach(link => {
+    const external = link.closest(".lesson-video").querySelector(".watch-external");
+    external.addEventListener("click", () => trackDwpVideo(link, "youtube"));
+    if ("IntersectionObserver" in window) {
+        const observer = new IntersectionObserver(entries => {
+            if (entries.some(entry => entry.intersectionRatio >= 0.5)) {
+                trackDwpVideo(link, "impression");
+                observer.disconnect();
+            }
+        }, {threshold: 0.5});
+        observer.observe(link);
+    }
+});
 document.querySelectorAll("[data-video-id]").forEach(link => {
     link.addEventListener("click", event => {
         if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
         event.preventDefault();
         const player = document.createElement("iframe");
         player.src = `https://www.youtube-nocookie.com/embed/${link.dataset.videoId}?autoplay=1&playsinline=1`;
-        player.title = "DWP-16 demonstration";
+        player.title = link.dataset.videoTitle || "DWP-16 demonstration";
+        if (link.dataset.placement) {
+            player.id = "player-" + link.dataset.placement;
+            player.src += "&enablejsapi=1&origin=" + encodeURIComponent(location.origin);
+            trackDwpVideo(link, "click");
+        }
         player.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
         player.allowFullscreen = true;
         player.referrerPolicy = "strict-origin-when-cross-origin";
         link.replaceWith(player);
         player.focus();
+        if (link.dataset.placement) monitorDwpVideo(link, player);
     });
 });
 document.querySelectorAll("[data-download-platform]").forEach(link => {

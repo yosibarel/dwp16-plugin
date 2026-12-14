@@ -4,7 +4,21 @@ const networkDialog = document.querySelector(".image-dialog");
 const dialogNetwork = networkDialog?.querySelector("[data-network]");
 const networkWorkspace = document.querySelector(".ai-workspace-zoom");
 
-const networkAnimations = [...document.querySelectorAll("[data-network]")].map(drawNetwork);
+const networkAnimations = [];
+document.querySelectorAll("[data-network]").forEach(canvas => {
+    if (canvas.dataset.network === "logo") {
+        import("./logo-network.js?v=6").then(({ createLogoNetwork }) => {
+            const sync = drawNetwork(canvas, createLogoNetwork);
+            if (!sync) return;
+            networkAnimations.push(sync);
+            canvas.hidden = false;
+            canvas.previousElementSibling.hidden = true;
+        }).catch(() => { /* Keep the original icon if the animation is unavailable. */ });
+    } else {
+        networkAnimations.push(drawNetwork(canvas, canvas.closest(".ai-release-banner")
+            ? createBannerNetwork : createWorkspaceNetwork));
+    }
+});
 
 function syncNetworkMotion() {
     networkAnimations.forEach(sync => sync?.());
@@ -19,15 +33,14 @@ networkDialog?.addEventListener("close", () => {
     if (dialogNetwork) dialogNetwork.hidden = true;
     syncNetworkMotion();
 });
+if (networkDialog) new MutationObserver(syncNetworkMotion).observe(networkDialog, { attributeFilter: ["open"] });
 document.addEventListener("visibilitychange", syncNetworkMotion);
 syncNetworkMotion();
 
-function drawNetwork(canvas) {
+function drawNetwork(canvas, factory) {
     const context = canvas.getContext("2d");
     if (!context) return;
-    const network = canvas.closest(".ai-release-banner")
-        ? createBannerNetwork(context)
-        : createWorkspaceNetwork(context);
+    const network = factory(context);
     if (!network) return;
 
     let frame = 0;
@@ -38,7 +51,7 @@ function drawNetwork(canvas) {
 
     function tick(now) {
         if (lastDraw === null || now - lastDraw >= 30) {
-            if (lastDraw !== null) elapsed += (now - lastDraw) / 1000;
+            if (lastDraw !== null) elapsed += Math.min(.1, (now - lastDraw) / 1000);
             lastDraw = now;
             network.render(elapsed, pointer);
         }
@@ -75,9 +88,21 @@ function drawNetwork(canvas) {
 
     new IntersectionObserver(([entry]) => {
         visible = entry.isIntersecting;
+        if (!visible) pointer = null;
         syncAnimation();
     }).observe(canvas);
     return syncAnimation;
+}
+
+// Shared light falloff for the instrument overlay and the banner.
+function glow(context, x, y, radius, strength, warm = false) {
+    const gradient = context.createRadialGradient(x, y, 0, x, y, radius);
+    const color = warm ? "255,209,105" : "60,234,253";
+    gradient.addColorStop(0, "rgba(" + color + "," + strength + ")");
+    gradient.addColorStop(.32, "rgba(" + color + "," + strength * .36 + ")");
+    gradient.addColorStop(1, "rgba(" + color + ",0)");
+    context.fillStyle = gradient;
+    context.fillRect(x - radius, y - radius, 2 * radius, 2 * radius);
 }
 
 function createBannerNetwork(context) {
@@ -85,32 +110,32 @@ function createBannerNetwork(context) {
     const backdropContext = backdrop.getContext("2d");
     if (!backdropContext) return;
 
-    const columns = 23;
-    const rows = 9;
+    const columns = 31;
+    const rows = 11;
+    const routes = [
+        { row: 2, time: .16, speed: .123 },
+        { row: 5, time: .53, speed: .096, warm: true },
+        { row: 8, time: .83, speed: .139 },
+    ];
     let width = 0;
     let height = 0;
     let grid = [];
-    let baseGrid = [];
     let scale = 1;
-    let pointer = null;
 
     function noise(index) {
         const value = Math.sin(index * 78.233 + 4.281) * 43758.5453;
         return value - Math.floor(value);
     }
 
-    function project(column, row) {
+    function vertex(column, row) {
         const index = column * rows + row;
-        const u = (column + (noise(index) - .5) * .6) / (columns - 1);
-        const v = (row + (noise(index + 89) - .5) * .54) / (rows - 1) * 2 - 1;
-        const shape = Math.sin(Math.PI * Math.max(0, Math.min(1, u))) ** .76;
-        const twist = (u * 1.42 - .12) * Math.PI;
-        const center = .46 + .125 * Math.sin(u * Math.PI * 2.64 + .45) - u * .06;
+        const u = (column + (noise(index) - .5) * .36) / (columns - 1);
+        const v = (row + (noise(index + 89) - .5) * .40) / (rows - 1) * 2 - 1;
+        const edge = Math.sin(Math.PI * Math.max(0, Math.min(1, u)));
         return {
-            x: width * (.035 + u * .91 + v * shape * .059 * Math.sin(twist)),
-            y: height * (center + v * (.04 + .215 * shape) * Math.cos(twist)
-                + .073 * v * v * shape * Math.sin(twist)),
-            depth: .4 + .6 * Math.min(1, Math.abs(Math.sin(twist)) + (v + 1) * .11),
+            u, v, edge, x: 0, y: 0, pullX: 0, pullY: 0, heat: 0,
+            bright: noise(index + 111) > .94,
+            diagonal: noise(index) > .47,
         };
     }
 
@@ -129,106 +154,162 @@ function createBannerNetwork(context) {
         target.fill();
     }
 
-    function halo(target, position, radius, strength, warm = false) {
-        const glow = target.createRadialGradient(position.x, position.y, 0, position.x, position.y, radius);
-        glow.addColorStop(0, warm ? `rgba(255, 214, 120, ${strength})` : `rgba(65, 232, 248, ${strength})`);
-        glow.addColorStop(1, "rgba(0, 0, 0, 0)");
-        target.fillStyle = glow;
-        target.fillRect(position.x - radius, position.y - radius, radius * 2, radius * 2);
-    }
-
     function rebuildBackdrop() {
-        baseGrid = Array.from({ length: columns }, (_, col) =>
-            Array.from({ length: rows }, (_, row) => project(col, row)));
-        grid = baseGrid.map(column => column.map(vertex => ({ ...vertex })));
-        scale = Math.max(.5, Math.min(1.15, width / 770));
+        grid = Array.from({ length: columns }, (_, col) =>
+            Array.from({ length: rows }, (_, row) => vertex(col, row)));
+        connectRelays();
+        scale = Math.max(.64, Math.min(1.15, width / 740));
         backdropContext.clearRect(0, 0, width, height);
-        halo(backdropContext, grid[9][3], 125 * scale, .17);
-        halo(backdropContext, grid[17][6], 120 * scale, .15);
+        glow(backdropContext, width * .66, height * .38, height * .54, .16);
+        glow(backdropContext, width * .38, height * .61, height * .47, .12);
     }
 
-    function positionMesh(seconds) {
-        const radius = 148 * scale;
-        for (let col = 0; col < columns; col++) {
-            const u = col / (columns - 1);
-            const edge = Math.sin(u * Math.PI);
-            for (let row = 0; row < rows; row++) {
-                const base = baseGrid[col][row];
-                const vertex = grid[col][row];
-                const phase = u * 9 - seconds * 1.15 + row * .28;
-                let x = base.x + 3 * scale * edge * Math.sin(phase);
-                let y = base.y + 9 * scale * edge * Math.cos(phase);
-                if (pointer) {
-                    const dx = pointer.x - x;
-                    const dy = pointer.y - y;
-                    const attraction = Math.max(0, 1 - Math.hypot(dx, dy) / radius) ** 2 * .45 * edge;
-                    x += dx * attraction;
-                    y += dy * attraction;
-                }
-                vertex.x += (x - vertex.x) * .24;
-                vertex.y += (y - vertex.y) * .24;
+    function positionMesh(seconds, pointer) {
+        const radius = 162 * scale;
+        for (const column of grid) {
+            for (const p of column) {
+                const { u, v, edge } = p;
+                const phase = u * 8.2 - seconds * 1.19;
+                const twist = (u * 1.42 - .12) * Math.PI + .29 * Math.sin(phase * .63);
+                const center = .49 + .125 * Math.sin(u * 8.3 + .45) + edge * .046 * Math.sin(phase);
+                const span = .029 + .254 * edge;
+                const x = width * (.03 + u * .925 + v * edge * .062 * Math.sin(twist));
+                const y = height * (center + v * span * Math.cos(twist)
+                    + .085 * v * v * edge * Math.sin(twist) + .022 * edge * Math.sin(phase + v * 4));
+                const dx = pointer ? pointer.x - x : 0;
+                const dy = pointer ? pointer.y - y : 0;
+                const near = pointer ? Math.max(0, 1 - Math.hypot(dx, dy) / radius) : 0;
+                const pull = near * near * .79 * edge;
+                p.pullX += (dx * pull - p.pullX) * .22;
+                p.pullY += (dy * pull - p.pullY) * .22;
+                p.heat += (near - p.heat) * .18;
+                p.x = x + p.pullX;
+                p.y = y + p.pullY;
+                p.depth = .5 + .5 * v * Math.sin(twist);
+                p.light = (.5 + .5 * Math.cos(phase * 1.4 + v * 1.8)) ** 5;
             }
         }
     }
 
-    function drawMesh(target) {
-        const corner = [
-            { x: width * .18, y: height * .18, column: 8, row: 1 },
-            { x: width * .82, y: height * .15, column: 18, row: 6 },
-            { x: width * .91, y: height * .72, column: 20, row: 4 },
-            { x: width * .43, y: height * .76, column: 8, row: 6 },
-        ];
-        target.lineWidth = .8;
+    function drawMesh() {
+        context.lineWidth = .85;
         for (let col = 0; col < columns; col++) {
             for (let row = 0; row < rows; row++) {
                 const p = grid[col][row];
-                if (row + 1 < rows) line(target, p, grid[col][row + 1], .06 + p.depth * .18);
-                if (col + 1 < columns) line(target, p, grid[col + 1][row], .1 + p.depth * .25);
-                if (col + 1 < columns && row + 1 < rows && noise(col * rows + row) > .34) {
-                    line(target, p, grid[col + 1][row + 1], .06 + p.depth * .14);
-                }
+                const next = grid[col + 1];
+                const across = grid[col][row + 1];
+                if (across) line(context, p, across, .06 + p.depth * .18 + .25 * p.heat);
+                if (next) line(context, p, next[row], .13 + p.depth * .27 + .18 * p.light + .33 * p.heat);
+                if (next && across && p.diagonal) line(context, p, next[row + 1], .06 + p.depth * .15);
             }
         }
-        corner.forEach((anchor, i) => {
-            const p = grid[anchor.column][anchor.row];
-            const q = grid[anchor.column + 1][anchor.row - 1];
-            line(target, anchor, p, .26, i === 1);
-            line(target, anchor, q, .14);
-            halo(target, anchor, 16 * scale, .32, i === 1);
-            point(target, anchor, 2.3 * scale, .94, i === 1);
+        for (const column of grid) {
+            for (const p of column) {
+                const light = p.light * .63 + p.heat;
+                if (p.bright || p.heat > .57) glow(context, p.x, p.y, 11 * scale, .18 + .19 * light);
+                point(context, p, scale * ((p.bright ? 1.9 : .92) + .43 * light),
+                    p.bright ? .95 : Math.min(1, .24 + p.depth * .41 + light * .43));
+            }
+        }
+    }
+
+    // Use the actual mesh vertices, including their current pointer displacement.
+    // Each signal follows existing edges so it stays on the folds of the wave.
+    const junctions = [
+        [5, 5], [8, 2], [9, 8], [12, 5], [14, 9], [15, 1],
+        [18, 6], [20, 2], [22, 8], [24, 4], [26, 1], [27, 7], [29, 5],
+    ];
+    const branches = [
+        [0, 1], [0, 2], [1, 3], [2, 3], [2, 4], [3, 5], [3, 6],
+        [4, 6], [5, 7], [6, 7], [6, 8], [7, 9], [8, 9], [8, 11],
+        [9, 10], [9, 11], [10, 12], [11, 12],
+    ];
+    let relays = [];
+    let paths = [];
+
+    function connectRelays() {
+        relays = junctions.map(([col, row]) => grid[col][row]);
+        paths = branches.map(([a, b]) => {
+            const [start, first] = junctions[a];
+            const [end, last] = junctions[b];
+            const points = [relays[a]];
+            let row = first;
+            for (let col = start + 1; col <= end; col++) {
+                const target = Math.round(first + (last - first) * (col - start) / (end - start));
+                if (target > row && grid[col - 1][row].diagonal) row++;
+                points.push(grid[col][row]);
+                while (row !== target) {
+                    row += Math.sign(target - row);
+                    points.push(grid[col][row]);
+                }
+            }
+            return { points, duration: (end - start) / (columns + 1) };
         });
-        grid.forEach((column, index) => column.forEach((p, row) => {
-            const bright = noise(111 + index * rows + row) > .93;
-            point(target, p, (bright ? 2.1 : 1.15) * scale, bright ? .9 : .3 + p.depth * .32);
-        }));
+    }
+
+    function drawRelays(seconds) {
+        const clock = seconds / 5.4;
+        relays.forEach((node, i) => {
+            node.phase = (clock + 1 - junctions[i][0] / (columns + 1)) % 1;
+            node.pulse = Math.exp(-node.phase * 18);
+        });
+        context.lineWidth = 1.15;
+        for (const { points, duration } of paths) {
+            const travel = points[0].phase / duration;
+            const progress = travel * (points.length - 1);
+            for (let i = 0; i < points.length - 1; i++) {
+                const from = points[i], to = points[i + 1];
+                const near = Math.max(from.heat, to.heat);
+                line(context, from, to, .23 + .4 * near);
+                const t = progress - i;
+                if (t < 0 || t >= 1) continue;
+                const spot = { x: from.x + (to.x - from.x) * t, y: from.y + (to.y - from.y) * t };
+                line(context, from, spot, .75);
+                glow(context, spot.x, spot.y, 11 * scale, .46);
+                point(context, spot, 1.65 * scale, .99);
+            }
+        }
+        for (const node of relays) {
+            const energy = Math.min(1, node.pulse + node.heat);
+            const warm = node === relays[9];
+            const radius = (2.45 + 1.25 * energy) * scale;
+            glow(context, node.x, node.y, (20 + 15 * energy) * scale, .48 + .39 * energy, warm);
+            context.beginPath();
+            context.arc(node.x, node.y, radius * 2.2 + 3 * energy, 0, 2 * Math.PI);
+            context.strokeStyle = warm ? "#ffda826e" : "#94faff63";
+            context.stroke();
+            point(context, node, radius, .99, warm);
+        }
     }
 
     function render(seconds, cursor) {
         if (!width || !height || !grid.length) return;
-        pointer = cursor;
         context.clearRect(0, 0, width, height);
         context.drawImage(backdrop, 0, 0, width, height);
-        positionMesh(seconds);
-        drawMesh(context);
-        const routes = [
-            { row: 2, time: .13, speed: .118 },
-            { row: 5, time: .46, speed: .144 },
-            { row: 7, time: .76, speed: .096 },
-        ];
-        routes.forEach(({ row, time, speed }, index) => {
+        positionMesh(seconds, cursor);
+        drawMesh();
+        drawRelays(seconds);
+        for (const { row, time, speed, warm } of routes) {
             const progress = ((time + seconds * speed) % 1) * (columns - 1);
             const head = Math.floor(progress);
             const start = grid[head][row];
             const end = grid[head + 1][row];
             const part = progress - head;
             const position = { x: start.x + part * (end.x - start.x), y: start.y + part * (end.y - start.y) };
-            const warm = index === 1;
-            context.lineWidth = 1.2;
-            line(context, start, position, .87, warm);
-            if (head > 0) line(context, grid[head - 1][row], start, .43, warm);
-            halo(context, position, 27 * scale, .6, warm);
-            point(context, position, 2.7 * scale, 1, warm);
-        });
+            context.globalAlpha = Math.min(1, progress, columns - 1 - progress);
+            context.lineWidth = 1.45;
+            line(context, start, position, .96, warm);
+            for (let i = 1; i <= Math.min(5, head); i++) {
+                const tail = grid[head - i][row];
+                const energy = Math.exp(-.63 * (i - 1 + part));
+                line(context, tail, grid[head - i + 1][row], .83 * energy, warm);
+                point(context, tail, 1.75 * scale, energy, warm);
+            }
+            glow(context, position.x, position.y, 34 * scale, .62, warm);
+            glow(context, position.x, position.y, 9 * scale, .97, warm);
+            point(context, position, 2.65 * scale, 1, warm);
+            context.globalAlpha = 1;
+        }
     }
 
     function resize(newWidth, newHeight, ratio) {
@@ -246,11 +327,13 @@ function createBannerNetwork(context) {
 function createWorkspaceNetwork(context) {
     const meshNodes = [
         [.08, .25], [.27, .15], [.45, .33], [.65, .20], [.87, .29],
-        [.71, .54], [.90, .75], [.53, .79], [.31, .64], [.11, .80],
+        [.73, .55], [.91, .77], [.55, .80], [.31, .61], [.09, .78],
+        [.16, .45], [.83, .46], [.51, .57],
     ];
     const meshLinks = [
         [0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6],
         [6, 7], [7, 8], [8, 9], [9, 0], [2, 8], [5, 7],
+        [0, 10], [10, 8], [9, 10], [4, 11], [11, 6], [11, 5], [2, 12], [12, 5], [12, 7],
     ];
     const cornerNodes = [[5, 4], [26, 5], [9, 24], [36, 21]];
     const cornerLinks = [[0, 1], [0, 2], [1, 3], [2, 3]];
@@ -270,7 +353,7 @@ function createWorkspaceNetwork(context) {
         signals.length = 0;
         scale = Math.min(1, width / 420, height / 280);
         for (const [x, y] of meshNodes) {
-            nodes.push({ x: x * width, y: y * height, neighbors: [] });
+            nodes.push({ x: x * width, y: y * height, neighbors: [], heat: 0, pulse: 0, pullX: 0, pullY: 0 });
         }
         links.push(...meshLinks);
         for (const [from, to] of links) {
@@ -282,7 +365,7 @@ function createWorkspaceNetwork(context) {
             for (const [x, y] of cornerNodes) {
                 const dx = x * 1.35 * scale;
                 const dy = y * 1.35 * scale;
-                nodes.push({ x: corner & 1 ? width - dx : dx, y: corner & 2 ? height - dy : dy });
+                nodes.push({ x: corner & 1 ? width - dx : dx, y: corner & 2 ? height - dy : dy, heat: 0, pulse: 0, pullX: 0, pullY: 0 });
             }
             for (const [from, to] of cornerLinks) links.push([offset + from, offset + to]);
             const from = offset + cornerNodes.length - 1;
@@ -292,20 +375,22 @@ function createWorkspaceNetwork(context) {
     }
 
     function positionNodes() {
-        const radius = 148 * scale;
+        const radius = Math.min(width * .29, 178 * scale);
         nodes.forEach((node, i) => {
             const inMesh = i < meshNodes.length;
-            const drift = (inMesh ? 10 : 1.4) * scale;
+            const drift = inMesh ? Math.min(17, width * .02) : 1.4 * scale;
             const x = node.x + drift * Math.sin(elapsed * (.92 + .19 * (i % 3)) + i * 2.13);
             const y = node.y + drift * Math.cos(elapsed * (1.02 + .17 * (i % 4)) + i * 1.71);
             const dx = pointer ? pointer.x - x : 0;
             const dy = pointer ? pointer.y - y : 0;
-            const distance = Math.hypot(dx, dy);
-            const proximity = Math.max(0, 1 - distance / radius);
-            const limit = (inMesh ? 16 : 2.5) * scale;
-            const pull = proximity ** 2 * Math.min(.52, limit / Math.max(distance, 1));
-            node.drawX = x + dx * pull;
-            node.drawY = y + dy * pull;
+            const near = pointer ? Math.max(0, 1 - Math.hypot(dx, dy) / radius) : 0;
+            const pull = near ** 2 * (inMesh ? .98 : .1);
+            node.pullX += (dx * pull - node.pullX) * .26;
+            node.pullY += (dy * pull - node.pullY) * .26;
+            node.heat += (near - node.heat) * .21;
+            node.pulse *= .89;
+            node.drawX = x + node.pullX;
+            node.drawY = y + node.pullY;
         });
     }
 
@@ -322,19 +407,29 @@ function createWorkspaceNetwork(context) {
         pointer = cursor;
         positionNodes();
         context.clearRect(0, 0, width, height);
-        context.strokeStyle = context.fillStyle = "#4de6fd";
-        context.lineWidth = .8 * scale;
-        context.globalAlpha = .42;
-        context.beginPath();
+        context.strokeStyle = "#57eaff";
+        context.lineWidth = .86 * scale;
         for (const [from, to] of links) {
-            context.moveTo(nodes[from].drawX, nodes[from].drawY);
-            context.lineTo(nodes[to].drawX, nodes[to].drawY);
+            const a = nodes[from], b = nodes[to];
+            context.globalAlpha = .49 + .44 * Math.max(a.heat, b.heat);
+            context.beginPath();
+            context.moveTo(a.drawX, a.drawY);
+            context.lineTo(b.drawX, b.drawY);
+            context.stroke();
         }
-        context.stroke();
-        nodes.forEach(({drawX, drawY}, i) => {
+        nodes.forEach(({drawX, drawY, pulse, heat}, i) => {
             const beat = .5 + .5 * Math.sin(elapsed * 2.8 - i * .81);
-            point(drawX, drawY, 2.7, .14 * beat);
-            point(drawX, drawY, 1.2 + beat * .72, .57 + .39 * beat);
+            const light = Math.min(1, pulse + heat);
+            context.globalAlpha = 1;
+            glow(context, drawX, drawY, (10 + 12 * light) * scale, .19 + .55 * light);
+            context.fillStyle = "#90f7ff";
+            point(drawX, drawY, 1.75 + beat * .78 + light, .65 + .27 * beat);
+            if (pulse > .09) {
+                context.globalAlpha = pulse * .57;
+                context.beginPath();
+                context.arc(drawX, drawY, (4 + 12 * (1 - pulse)) * scale, 0, 2 * Math.PI);
+                context.stroke();
+            }
         });
         signals.forEach((signal, corner) => {
             while (elapsed >= signal.startedAt + signal.duration) {
@@ -342,6 +437,7 @@ function createWorkspaceNetwork(context) {
                 const neighbors = nodes[next].neighbors.filter(node => node !== signal.from);
                 signal.startedAt += signal.duration;
                 signal.duration = .92 + corner * .16;
+                nodes[next].pulse = 1;
                 signal.from = next;
                 signal.to = neighbors[(signal.step++ + corner) % neighbors.length];
             }
@@ -350,8 +446,23 @@ function createWorkspaceNetwork(context) {
             const progress = (elapsed - signal.startedAt) / signal.duration;
             const x = from.drawX + (to.drawX - from.drawX) * progress;
             const y = from.drawY + (to.drawY - from.drawY) * progress;
-            point(x, y, 4, .15);
-            point(x, y, 2, .95);
+            const length = Math.hypot(to.drawX - from.drawX, to.drawY - from.drawY);
+            const trail = Math.min(progress, 66 * scale / Math.max(1, length));
+            const tx = x - (to.drawX - from.drawX) * trail;
+            const ty = y - (to.drawY - from.drawY) * trail;
+            const gradient = context.createLinearGradient(tx, ty, x, y);
+            gradient.addColorStop(0, "#5deeff00");
+            gradient.addColorStop(1, "#8afaff");
+            context.globalAlpha = 1;
+            context.strokeStyle = gradient;
+            context.lineWidth = 1.55 * scale;
+            context.beginPath();
+            context.moveTo(tx, ty);
+            context.lineTo(x, y);
+            context.stroke();
+            glow(context, x, y, 16 * scale, .69);
+            context.fillStyle = "#d2ffff";
+            point(x, y, 2.45, 1);
         });
         context.globalAlpha = 1;
     }

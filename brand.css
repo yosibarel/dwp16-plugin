@@ -1,0 +1,19 @@
+/* Reserve the same space for the animated DWP mark and its static fallback. */
+.brand-symbol {
+    display: grid;
+    grid-template: 100% / 100%;
+    place-items: center;
+    flex: none;
+    width: 72px;
+    aspect-ratio: 6 / 5;
+}
+.brand-symbol [hidden] { display: none; }
+.brand-symbol canvas { display: block; width: 100%; height: 100%; }
+.footer-brand .brand-symbol { width: 48px; }
+@media (max-width: 760px) {
+    .site-header .brand-symbol { width: 60px; }
+}
+@media (max-width: 390px) {
+    .site-header .brand-symbol { width: 48px; }
+    .dwp-home .header-inner, .dwp-home .site-nav { gap: 10px; }
+}

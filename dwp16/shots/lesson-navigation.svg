@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 422" width="840" height="422" role="img" aria-labelledby="title desc">
+  <title id="title">Navigate the lesson</title>
+  <desc id="desc">A single lesson timeline. Pause and continuous playback are on the left. Use the dots to seek, the single arrows for stations and double arrows for chapters. The list is on the right.</desc>
+  <defs>
+    <radialGradient id="a"><stop stop-color="#47e9fa" stop-opacity=".35"/><stop offset="1" stop-color="#47e9fa" stop-opacity="0"/></radialGradient>
+    <linearGradient id="b" x2="0" y2="1"><stop stop-color="#192c34"/><stop offset="1" stop-color="#10181d"/></linearGradient>
+    <g id="chevron" stroke="currentColor" stroke-width="4.5" stroke-linejoin="round" fill="none"><path d="M-6 -11 5 0 -6 11"/></g>
+    <g id="pause" fill="currentColor"><rect x="-10" y="-12" width="7" height="24" rx="1"/><rect x="3" y="-12" width="7" height="24" rx="1"/></g>
+    <g id="continue" fill="currentColor"><path d="M-15 -11 0 0 -15 11Z"/><path d="M3 -10H16M3 0H16M3 10H16" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></g>
+    <g id="list" fill="currentColor"><circle cx="-13" cy="-10" r="2.5"/><circle cx="-13" r="2.5"/><circle cx="-13" cy="10" r="2.5"/><path d="M-5 -10H15M-5 0H15M-5 10H15" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></g>
+  </defs>
+  <rect width="840" height="422" rx="22" fill="url(#b)"/>
+  <g font-family="Arial, sans-serif" text-anchor="middle" color="#60e2f3">
+    <g font-size="22" fill="#b9d3db"><text x="420" y="47">Hover to preview · Drag to jump</text></g>
+    <path d="M321 78Q321 68 332 68H508Q519 68 519 78V110Q519 120 508 120H432L420 132 408 120H332Q321 120 321 110Z" fill="#0a1318" stroke="#438b98" stroke-width="2"/>
+    <text x="420" y="102" fill="#f1f9fc" font-size="23" font-weight="bold">Preset library</text>
+    <rect x="20" y="142" width="800" height="72" rx="12" fill="#05090d" stroke="#2a4751" stroke-width="2"/>
+    <use href="#pause" x="52" y="178"/><use href="#continue" x="107" y="178"/>
+    <g transform="translate(165 178) scale(-1 1)"><use href="#chevron" x="-8"/><use href="#chevron" x="6"/></g>
+    <use href="#chevron" transform="translate(211 178) scale(-1 1)"/>
+    <path d="M249 178H591" stroke="#465e66" stroke-width="3"/>
+    <circle cx="249" cy="178" r="5.5" fill="#96b8c1"/><circle cx="283.2" cy="178" r="5.5" fill="#96b8c1"/><circle cx="317.4" cy="178" r="5.5" fill="#96b8c1"/><circle cx="351.6" cy="178" r="5.5" fill="#96b8c1"/><circle cx="385.8" cy="178" r="5.5" fill="#96b8c1"/><circle cx="420" cy="178" r="5.5" fill="#96b8c1"/><circle cx="454.20000000000005" cy="178" r="5.5" fill="#96b8c1"/><circle cx="488.40000000000003" cy="178" r="5.5" fill="#96b8c1"/><circle cx="522.6" cy="178" r="5.5" fill="#96b8c1"/><circle cx="556.8" cy="178" r="5.5" fill="#96b8c1"/><circle cx="591" cy="178" r="5.5" fill="#96b8c1"/>
+    <circle cx="420" cy="178" r="36" fill="url(#a)"/><circle cx="420" cy="178" r="11" fill="currentColor"/>
+    <use href="#chevron" x="632" y="178"/><use href="#chevron" x="678" y="178"/><use href="#chevron" x="692" y="178"/><use href="#list" x="775" y="178"/>
+    <g font-size="22" fill="#ecf6f9" text-anchor="start">
+      <use href="#pause" x="62" y="265"/><text x="105" y="273">Pause / resume</text>
+      <use href="#continue" x="62" y="318"/><text x="105" y="326">Continuous playback</text>
+      <use href="#list" x="62" y="371"/><text x="105" y="379">Chapter list</text>
+      <circle cx="465" cy="265" r="9" fill="currentColor"/><text x="516" y="273">Current station</text>
+      <use href="#chevron" transform="translate(451 318) scale(-1 1)"/><use href="#chevron" x="479" y="318"/><text x="516" y="326">Change station</text>
+      <g transform="translate(453 371) scale(-1 1)"><use href="#chevron"/><use href="#chevron" x="13"/></g>
+      <use href="#chevron" x="477" y="371"/><use href="#chevron" x="490" y="371"/><text x="516" y="379">Change chapter</text>
+    </g>
+  </g>
+</svg>
